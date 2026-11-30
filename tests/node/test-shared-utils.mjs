@@ -121,6 +121,7 @@ assert.equal(getErrorCode({ code: " " }), undefined);
 assert.equal(getErrorCode(new Error("网络错误")), undefined);
 
 assert.equal(formatThicknessMm(125), "1.25");
+assert.equal(formatThicknessMm(0), "");
 assert.equal(formatWeightPerMeterKg(2500), "2.500");
 assert.equal(formatTheoreticalWeightKg(1234), "12.34");
 

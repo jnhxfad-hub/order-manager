@@ -473,7 +473,8 @@ export function ProductsPage() {
 
   function validateForm(values: ProductFormValues) {
     const errors: ProductFormErrors = {};
-    const thicknessMm = Number(values.thicknessMm);
+    const thicknessText = values.thicknessMm.trim();
+    const thicknessMm = thicknessText === "" ? 0 : Number(thicknessText);
     const weightPerMeterKg = Number(values.weightPerMeterKg);
 
     if (!values.productName.trim()) {
@@ -484,8 +485,8 @@ export function ProductsPage() {
       errors.moldCode = "请输入模具编号";
     }
 
-    if (!Number.isFinite(thicknessMm) || thicknessMm <= 0) {
-      errors.thicknessMm = "厚度必须大于 0";
+    if (thicknessText !== "" && (!Number.isFinite(thicknessMm) || thicknessMm <= 0)) {
+      errors.thicknessMm = "厚度必须大于 0 或留空";
     }
 
     if (!Number.isFinite(weightPerMeterKg) || weightPerMeterKg <= 0) {

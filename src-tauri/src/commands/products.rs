@@ -445,7 +445,7 @@ fn map_create_product_error(message: String) -> CommandError {
     let code = match message.as_str() {
         "商品名称不能为空" => "PRODUCT_NAME_REQUIRED",
         "模具编号不能为空" => "PRODUCT_MOLD_CODE_REQUIRED",
-        "厚度必须大于 0" => "PRODUCT_THICKNESS_INVALID",
+        "厚度不能小于 0" => "PRODUCT_THICKNESS_INVALID",
         "米重必须大于 0" => "PRODUCT_WEIGHT_PER_METER_INVALID",
         "商品名称已存在" => "PRODUCT_NAME_CONFLICT",
         "模具编号已存在" => "PRODUCT_MOLD_CODE_CONFLICT",
@@ -482,7 +482,7 @@ fn map_import_products_error(message: String) -> CommandError {
         "商品名称已存在" => "PRODUCT_IMPORT_NAME_CONFLICT",
         "模具编号已存在" => "PRODUCT_IMPORT_MOLD_CODE_CONFLICT",
         "商品引用的数据不存在" => "PRODUCT_IMPORT_REFERENCE_NOT_FOUND",
-        "商品名称不能为空" | "模具编号不能为空" | "厚度必须大于 0" | "米重必须大于 0" => {
+        "商品名称不能为空" | "模具编号不能为空" | "厚度不能小于 0" | "米重必须大于 0" => {
             "PRODUCT_IMPORT_ROW_INVALID"
         }
         _ if message.starts_with("第 ")
@@ -714,8 +714,8 @@ fn update_product_inner(
         return Err("模具编号不能为空".to_string());
     }
 
-    if payload.thickness_mm_x100 <= 0 {
-        return Err("厚度必须大于 0".to_string());
+    if payload.thickness_mm_x100 < 0 {
+        return Err("厚度不能小于 0".to_string());
     }
 
     if payload.weight_per_meter_kg_x1000 <= 0 {
@@ -1069,8 +1069,8 @@ fn validate_create_product(payload: &CreateProductPayload) -> Result<(&str, &str
         return Err("模具编号不能为空".to_string());
     }
 
-    if payload.thickness_mm_x100 <= 0 {
-        return Err("厚度必须大于 0".to_string());
+    if payload.thickness_mm_x100 < 0 {
+        return Err("厚度不能小于 0".to_string());
     }
 
     if payload.weight_per_meter_kg_x1000 <= 0 {
@@ -1432,9 +1432,17 @@ fn parse_product_rows(rows: Vec<Vec<String>>) -> Result<ParseProductImportResult
             .get(mold_code_index)
             .map(|value| value.trim())
             .unwrap_or("");
-        let thickness_mm = row
+        let thickness_text = row
             .get(thickness_index)
-            .and_then(|value| parse_positive_number(value));
+            .map(|value| value.trim())
+            .unwrap_or("");
+        let thickness_is_unknown = thickness_text.is_empty()
+            || matches!(thickness_text, "未知" | "不详" | "unknown" | "Unknown" | "UNKNOWN");
+        let thickness_mm = if thickness_is_unknown {
+            Some(0.0)
+        } else {
+            parse_positive_number(thickness_text)
+        };
         let weight_per_meter_kg = row
             .get(weight_index)
             .and_then(|value| parse_positive_number(value));
@@ -1450,7 +1458,7 @@ fn parse_product_rows(rows: Vec<Vec<String>>) -> Result<ParseProductImportResult
             errors.push(format!("第 {row_number} 行：模具编号不能为空"));
         }
         if thickness_mm.is_none() {
-            errors.push(format!("第 {row_number} 行：厚度必须大于 0"));
+            errors.push(format!("第 {row_number} 行：厚度必须大于 0 或留空"));
         }
         if weight_per_meter_kg.is_none() {
             errors.push(format!("第 {row_number} 行：米重必须大于 0"));
@@ -1727,6 +1735,25 @@ mod tests {
     }
 
     #[test]
+    fn parses_product_import_blank_or_unknown_thickness() {
+        let rows = vec![
+            vec!["商品名称", "模具编号", "厚度", "米重"],
+            vec!["中挺角码小面", "XT6507", "", "1.1"],
+            vec!["中挺角码大面", "XT6508", "未知", "0.79"],
+        ]
+        .into_iter()
+        .map(|row| row.into_iter().map(str::to_string).collect())
+        .collect();
+
+        let result = parse_product_rows(rows).expect("parse products");
+
+        assert!(result.errors.is_empty());
+        assert_eq!(result.products.len(), 2);
+        assert_eq!(result.products[0].thickness_mm_x100, 0);
+        assert_eq!(result.products[1].thickness_mm_x100, 0);
+    }
+
+    #[test]
     fn reports_product_import_row_validation_errors() {
         let rows = vec![
             vec!["商品名称", "模具编号", "厚度", "米重"],
@@ -1743,7 +1770,7 @@ mod tests {
         assert_eq!(
             result.errors,
             vec![
-                "第 2 行：厚度必须大于 0",
+                "第 2 行：厚度必须大于 0 或留空",
                 "第 2 行：米重必须大于 0",
                 "第 3 行：商品名称“70 边框”在导入文件中重复",
                 "第 3 行：模具编号“G5501”在导入文件中重复",
@@ -2150,7 +2177,7 @@ mod tests {
         let cases = [
             ("商品名称不能为空", "PRODUCT_NAME_REQUIRED"),
             ("模具编号不能为空", "PRODUCT_MOLD_CODE_REQUIRED"),
-            ("厚度必须大于 0", "PRODUCT_THICKNESS_INVALID"),
+            ("厚度不能小于 0", "PRODUCT_THICKNESS_INVALID"),
             ("米重必须大于 0", "PRODUCT_WEIGHT_PER_METER_INVALID"),
             ("商品名称已存在", "PRODUCT_NAME_CONFLICT"),
             ("模具编号已存在", "PRODUCT_MOLD_CODE_CONFLICT"),
@@ -2176,7 +2203,7 @@ mod tests {
             ("商品 ID 不能为空", "PRODUCT_ID_REQUIRED"),
             ("商品不存在", "PRODUCT_NOT_FOUND"),
             ("商品名称已存在", "PRODUCT_NAME_CONFLICT"),
-            ("厚度必须大于 0", "PRODUCT_THICKNESS_INVALID"),
+            ("厚度不能小于 0", "PRODUCT_THICKNESS_INVALID"),
         ];
 
         for (message, code) in cases {
@@ -2216,7 +2243,7 @@ mod tests {
                 "第 4 行：归属客户不存在：客户 B",
                 "PRODUCT_IMPORT_CUSTOMER_NOT_FOUND",
             ),
-            ("第 5 行：厚度必须大于 0", "PRODUCT_IMPORT_ROW_INVALID"),
+            ("第 5 行：厚度必须大于 0 或留空", "PRODUCT_IMPORT_ROW_INVALID"),
             ("商品名称已存在", "PRODUCT_IMPORT_NAME_CONFLICT"),
             ("模具编号已存在", "PRODUCT_IMPORT_MOLD_CODE_CONFLICT"),
             ("商品引用的数据不存在", "PRODUCT_IMPORT_REFERENCE_NOT_FOUND"),

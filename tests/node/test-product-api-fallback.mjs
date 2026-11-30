@@ -126,12 +126,12 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createProduct({
-      moldCode: "M-zero-thickness",
-      productName: "零厚度商品",
-      thicknessMmX100: 0,
+      moldCode: "M-negative-thickness",
+      productName: "负厚度商品",
+      thicknessMmX100: -1,
       weightPerMeterKgX1000: 2500,
     }),
-  /厚度必须大于 0/,
+  /厚度不能小于 0/,
 );
 await assert.rejects(
   () =>

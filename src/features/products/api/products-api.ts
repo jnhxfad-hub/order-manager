@@ -272,8 +272,8 @@ function normalizeBrowserFallbackProductPayload(
     throw new Error(`${prefix}模具编号不能为空`)
   }
 
-  if (payload.thicknessMmX100 <= 0) {
-    throw new Error(`${prefix}厚度必须大于 0`)
+  if (payload.thicknessMmX100 < 0) {
+    throw new Error(`${prefix}厚度不能小于 0`)
   }
 
   if (payload.weightPerMeterKgX1000 <= 0) {

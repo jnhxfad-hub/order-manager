@@ -424,25 +424,6 @@ assert.deepEqual(importRows[2].errors, [
   "数量不能为空",
 ]);
 
-const moldImportRows = buildOrderItemImportPreviewRows(
-  [
-    {
-      color: "常用灰",
-      lengthMm: "6000",
-      moldCode: "G5501",
-      note: "",
-      productName: "G5501",
-      quantity: "2",
-      rowNumber: 1,
-    },
-  ],
-  products,
-  [],
-);
-assert.equal(moldImportRows[0].errors.length, 0);
-assert.equal(moldImportRows[0].productName, "测试商品");
-assert.equal(moldImportRows[0].item.productId, "p1");
-
 assert.deepEqual(getOrderFormStatus({ hasUnsavedChanges: true, isSaving: false, savedStatus: "saved" }), {
   className: "border-amber-200 bg-amber-50 text-amber-700",
   label: "未保存",

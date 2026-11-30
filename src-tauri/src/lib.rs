@@ -80,7 +80,7 @@ pub fn run() {
         .run(|app_handle, event| {
             if matches!(event, RunEvent::ExitRequested { .. } | RunEvent::Exit) {
                 if let Some(state) = app_handle.try_state::<db::AppState>() {
-                    db::checkpoint_wal(&state);
+                    db::close_connection(&state);
                 }
             }
         });

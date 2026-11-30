@@ -1436,9 +1436,8 @@ fn parse_product_rows(rows: Vec<Vec<String>>) -> Result<ParseProductImportResult
             .get(thickness_index)
             .map(|value| value.trim())
             .unwrap_or("");
-        let thickness_is_unknown = thickness_text.is_empty()
-            || matches!(thickness_text, "未知" | "不详" | "unknown" | "Unknown" | "UNKNOWN");
-        let thickness_mm = if thickness_is_unknown {
+        let thickness_is_blank = thickness_text.is_empty();
+        let thickness_mm = if thickness_is_blank {
             Some(0.0)
         } else {
             parse_positive_number(thickness_text)
@@ -1735,11 +1734,11 @@ mod tests {
     }
 
     #[test]
-    fn parses_product_import_blank_or_unknown_thickness() {
+    fn parses_product_import_blank_thickness() {
         let rows = vec![
             vec!["商品名称", "模具编号", "厚度", "米重"],
             vec!["中挺角码小面", "XT6507", "", "1.1"],
-            vec!["中挺角码大面", "XT6508", "未知", "0.79"],
+            vec!["中挺角码大面", "XT6508", "", "0.79"],
         ]
         .into_iter()
         .map(|row| row.into_iter().map(str::to_string).collect())
@@ -1751,6 +1750,22 @@ mod tests {
         assert_eq!(result.products.len(), 2);
         assert_eq!(result.products[0].thickness_mm_x100, 0);
         assert_eq!(result.products[1].thickness_mm_x100, 0);
+    }
+
+    #[test]
+    fn reports_product_import_unknown_thickness_text() {
+        let rows = vec![
+            vec!["商品名称", "模具编号", "厚度", "米重"],
+            vec!["中挺角码小面", "XT6507", "未知", "1.1"],
+        ]
+        .into_iter()
+        .map(|row| row.into_iter().map(str::to_string).collect())
+        .collect();
+
+        let result = parse_product_rows(rows).expect("parse products");
+
+        assert!(result.products.is_empty());
+        assert_eq!(result.errors, vec!["第 2 行：厚度必须大于 0 或留空"]);
     }
 
     #[test]

@@ -2,7 +2,7 @@ pub mod commands;
 mod db;
 mod processing_fees;
 
-use tauri::Manager;
+use tauri::{Manager, RunEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -65,6 +65,13 @@ pub fn run() {
             commands::products::set_product_customers,
             commands::products::update_product
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app_handle, event| {
+            if matches!(event, RunEvent::ExitRequested { .. } | RunEvent::Exit) {
+                if let Some(state) = app_handle.try_state::<db::AppState>() {
+                    db::checkpoint_wal(&state);
+                }
+            }
+        });
 }

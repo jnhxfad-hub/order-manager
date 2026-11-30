@@ -8,6 +8,16 @@ use tauri::{Manager, RunEvent};
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .on_window_event(|window, event| {
+            if matches!(
+                event,
+                tauri::WindowEvent::CloseRequested { .. } | tauri::WindowEvent::Destroyed
+            ) {
+                if let Some(state) = window.try_state::<db::AppState>() {
+                    db::checkpoint_wal(&state);
+                }
+            }
+        })
         .setup(|app| {
             let state = db::init(app.handle()).map_err(std::io::Error::other)?;
             app.manage(state);

@@ -46,6 +46,11 @@ pub fn configure_connection(conn: &Connection) -> Result<(), String> {
 
 pub fn checkpoint_wal(state: &AppState) {
     if let Ok(conn) = state.conn.lock() {
-        let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
+        let _ = conn.execute_batch(
+            "
+            PRAGMA wal_checkpoint(TRUNCATE);
+            PRAGMA journal_mode = DELETE;
+            ",
+        );
     }
 }

@@ -485,6 +485,9 @@ export function buildOrderItemImportPreviewRows(
   const productByName = new Map(
     products.map((product) => [product.productName.trim(), product]),
   )
+  const productByMoldCode = new Map(
+    products.map((product) => [product.moldCode.trim().toUpperCase(), product]),
+  )
   const seenKeys = new Set<string>()
 
   for (const item of currentItems) {
@@ -502,17 +505,24 @@ export function buildOrderItemImportPreviewRows(
 
   return rows.map((row) => {
     const productName = row.productName.trim()
+    const moldCode = row.moldCode?.trim() ?? ""
     const color = row.color.trim()
     const note = row.note.trim()
     const lengthMm = parseIntegerInput(row.lengthMm)
     const quantity = parseIntegerInput(row.quantity)
-    const product = productByName.get(productName) ?? null
+    const product = moldCode
+      ? (productByMoldCode.get(moldCode.toUpperCase()) ?? null)
+      : (productByName.get(productName) ?? null)
     const errors: string[] = []
 
-    if (!productName) {
+    if (!productName && !moldCode) {
       errors.push("商品名称不能为空")
     } else if (!product) {
-      errors.push("当前客户商品中未找到该商品")
+      errors.push(
+        moldCode
+          ? `当前客户商品中未找到模具编号 ${moldCode}`
+          : "当前客户商品中未找到该商品",
+      )
     }
 
     if (!row.lengthMm.trim()) {
@@ -531,8 +541,10 @@ export function buildOrderItemImportPreviewRows(
       errors.push("数量必须为正整数")
     }
 
-    if (productName && lengthMm !== null && lengthMm > 0 && color) {
-      const key = createOrderItemSpecKey(productName, lengthMm, color)
+    const specProductName = product?.productName ?? productName
+
+    if (specProductName && lengthMm !== null && lengthMm > 0 && color) {
+      const key = createOrderItemSpecKey(specProductName, lengthMm, color)
 
       if (seenKeys.has(key)) {
         errors.push("同一商品、长度、颜色不能重复")
@@ -561,9 +573,10 @@ export function buildOrderItemImportPreviewRows(
             }
           : null,
       lengthMm: row.lengthMm.trim(),
+      moldCode,
       note,
       product,
-      productName,
+      productName: product?.productName ?? productName,
       quantity: row.quantity.trim(),
     }
   })

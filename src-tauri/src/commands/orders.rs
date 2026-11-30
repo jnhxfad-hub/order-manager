@@ -120,6 +120,7 @@ pub struct ParseOrderItemImportResult {
 pub struct ParsedOrderItemImportRow {
     pub row_number: usize,
     pub product_name: String,
+    pub mold_code: String,
     pub length_mm: String,
     pub color: String,
     pub quantity: String,
@@ -1183,10 +1184,19 @@ fn parse_order_item_rows(rows: Vec<Vec<String>>) -> Result<ParseOrderItemImportR
         });
     }
 
-    let product_name_candidates = ["商品名称", "商品", "productName", "name"];
+    let product_name_candidates = [
+        "商品名称",
+        "商品",
+        "型号",
+        "模具编号",
+        "productName",
+        "name",
+        "model",
+        "moldCode",
+    ];
     let length_candidates = ["长度", "长度mm", "length", "lengthMm", "lengthmm"];
-    let color_candidates = ["颜色", "color"];
-    let quantity_candidates = ["数量", "数量支", "quantity", "qty"];
+    let color_candidates = ["颜色", "表面处理", "表面", "处理", "color"];
+    let quantity_candidates = ["数量", "数量支", "支数", "quantity", "qty"];
     let note_candidates = ["备注", "note", "remark"];
     let header_row_index = find_best_header_row_index(
         &rows,
@@ -1240,6 +1250,26 @@ fn parse_order_item_rows(rows: Vec<Vec<String>>) -> Result<ParseOrderItemImportR
         });
     };
 
+    let supplier_mode = matches!(
+        headers[product_name_index].as_str(),
+        "型号" | "模具编号" | "model" | "moldcode"
+    ) || matches!(headers[color_index].as_str(), "表面处理" | "表面" | "处理");
+
+    if supplier_mode {
+        return Ok(ParseOrderItemImportResult {
+            rows: parse_supplier_order_item_rows(
+                &rows,
+                header_row_index,
+                product_name_index,
+                length_index,
+                color_index,
+                quantity_index,
+                note_index,
+            ),
+            errors,
+        });
+    }
+
     let parsed_rows = rows
         .iter()
         .enumerate()
@@ -1251,6 +1281,7 @@ fn parse_order_item_rows(rows: Vec<Vec<String>>) -> Result<ParseOrderItemImportR
                 .get(product_name_index)
                 .map(|value| value.trim().to_string())
                 .unwrap_or_default(),
+            mold_code: String::new(),
             length_mm: row
                 .get(length_index)
                 .map(|value| {
@@ -1280,6 +1311,236 @@ fn parse_order_item_rows(rows: Vec<Vec<String>>) -> Result<ParseOrderItemImportR
         rows: parsed_rows,
         errors,
     })
+}
+
+struct SupplierOrderItemEntry {
+    row_number: usize,
+    model: String,
+    length_mm: String,
+    color: String,
+    quantity: String,
+    note: String,
+}
+
+fn parse_supplier_order_item_rows(
+    rows: &[Vec<String>],
+    header_row_index: usize,
+    model_index: usize,
+    length_index: usize,
+    surface_index: usize,
+    quantity_index: usize,
+    note_index: Option<usize>,
+) -> Vec<ParsedOrderItemImportRow> {
+    let entries = rows
+        .iter()
+        .enumerate()
+        .skip(header_row_index + 1)
+        .filter_map(|(index, row)| {
+            let model = row
+                .get(model_index)
+                .map(|value| value.trim().replace(' ', ""))
+                .unwrap_or_default();
+            let length_text = row
+                .get(length_index)
+                .map(|value| value.trim().to_string())
+                .unwrap_or_default();
+            let quantity_text = row
+                .get(quantity_index)
+                .map(|value| value.trim().to_string())
+                .unwrap_or_default();
+
+            if model.is_empty() || (length_text.is_empty() && quantity_text.is_empty()) {
+                return None;
+            }
+
+            Some(SupplierOrderItemEntry {
+                row_number: index + 1,
+                model,
+                length_mm: normalize_supplier_length_mm(&length_text)
+                    .unwrap_or(length_text),
+                color: surface_to_color(
+                    row.get(surface_index)
+                        .map(|value| value.trim())
+                        .unwrap_or_default(),
+                ),
+                quantity: normalize_positive_integer_cell(&quantity_text)
+                    .unwrap_or(quantity_text),
+                note: note_index
+                    .and_then(|note_index| row.get(note_index))
+                    .map(|value| value.trim().to_string())
+                    .unwrap_or_default(),
+            })
+        })
+        .collect::<Vec<_>>();
+
+    let mut used = vec![false; entries.len()];
+    let mut parsed_rows = Vec::new();
+
+    for index in 0..entries.len() {
+        if used[index] {
+            continue;
+        }
+
+        let entry = &entries[index];
+        let Some((base_model, side)) = split_ab_model(&entry.model) else {
+            used[index] = true;
+            parsed_rows.push(supplier_entry_to_import_row(entry, &entry.model));
+            continue;
+        };
+
+        let pair_index = entries.iter().enumerate().find_map(|(candidate_index, candidate)| {
+            if candidate_index == index || used[candidate_index] {
+                return None;
+            }
+
+            let Some((candidate_base, candidate_side)) = split_ab_model(&candidate.model) else {
+                return None;
+            };
+
+            if candidate_base == base_model
+                && candidate_side != side
+                && candidate.length_mm == entry.length_mm
+                && candidate.quantity == entry.quantity
+            {
+                Some(candidate_index)
+            } else {
+                None
+            }
+        });
+
+        used[index] = true;
+
+        if let Some(pair_index) = pair_index {
+            used[pair_index] = true;
+            let pair = &entries[pair_index];
+            let (a_entry, b_entry) = if side == 'A' {
+                (entry, pair)
+            } else {
+                (pair, entry)
+            };
+            parsed_rows.push(ParsedOrderItemImportRow {
+                row_number: a_entry.row_number.min(b_entry.row_number),
+                product_name: base_model.clone(),
+                mold_code: base_model,
+                length_mm: a_entry.length_mm.clone(),
+                color: merge_ab_colors(&a_entry.color, &b_entry.color),
+                quantity: a_entry.quantity.clone(),
+                note: merge_notes(&a_entry.note, &b_entry.note),
+            });
+        } else {
+            parsed_rows.push(supplier_entry_to_import_row(entry, &entry.model));
+        }
+    }
+
+    parsed_rows
+}
+
+fn supplier_entry_to_import_row(
+    entry: &SupplierOrderItemEntry,
+    mold_code: &str,
+) -> ParsedOrderItemImportRow {
+    ParsedOrderItemImportRow {
+        row_number: entry.row_number,
+        product_name: mold_code.to_string(),
+        mold_code: mold_code.to_string(),
+        length_mm: entry.length_mm.clone(),
+        color: entry.color.clone(),
+        quantity: entry.quantity.clone(),
+        note: entry.note.clone(),
+    }
+}
+
+fn split_ab_model(model: &str) -> Option<(String, char)> {
+    let model = model.trim().replace(' ', "");
+    let chars = model.chars().collect::<Vec<_>>();
+
+    if chars.len() >= 4 {
+        let last = chars[chars.len() - 1];
+        let side = chars[chars.len() - 2];
+        let before_side = chars[chars.len() - 3];
+
+        if last == 'T' && matches!(side, 'A' | 'B') && before_side.is_ascii_digit() {
+            let base = chars[..chars.len() - 2].iter().collect::<String>() + "T";
+            return Some((base, side));
+        }
+    }
+
+    if chars.len() >= 2 {
+        let side = chars[chars.len() - 1];
+        let before_side = chars[chars.len() - 2];
+
+        if matches!(side, 'A' | 'B') && before_side.is_ascii_digit() {
+            let base = chars[..chars.len() - 1].iter().collect::<String>();
+            return Some((base, side));
+        }
+    }
+
+    None
+}
+
+fn normalize_supplier_length_mm(value: &str) -> Option<String> {
+    let normalized = value.trim().replace(',', "");
+    let (number_text, unit_text) = split_number_and_unit(&normalized)?;
+    let unit = unit_text.trim().to_lowercase();
+    let number = number_text.parse::<f64>().ok()?;
+
+    if !number.is_finite() || number <= 0.0 {
+        return None;
+    }
+
+    let length_mm = if matches!(unit.as_str(), "m" | "米") || (unit.is_empty() && number < 100.0) {
+        number * 1000.0
+    } else if matches!(unit.as_str(), "mm" | "毫米" | "") {
+        number
+    } else {
+        return None;
+    };
+
+    Some(format!("{:.0}", length_mm.round()))
+}
+
+fn surface_to_color(surface: &str) -> String {
+    let surface = surface.trim();
+
+    if surface.contains("毛料") || surface.contains("坯料") {
+        "坯料".to_string()
+    } else if surface.contains('灰') {
+        "常用灰".to_string()
+    } else if surface.contains('白') {
+        "常用白".to_string()
+    } else if surface.contains('咖') {
+        "常用咖".to_string()
+    } else {
+        surface.to_string()
+    }
+}
+
+fn merge_ab_colors(a_color: &str, b_color: &str) -> String {
+    let a_color = a_color.trim();
+    let b_color = b_color.trim();
+
+    if a_color.is_empty() {
+        return b_color.to_string();
+    }
+    if b_color.is_empty() || a_color == b_color {
+        return a_color.to_string();
+    }
+
+    format!("A面{a_color} B面{b_color}")
+}
+
+fn merge_notes(a_note: &str, b_note: &str) -> String {
+    let a_note = a_note.trim();
+    let b_note = b_note.trim();
+
+    if a_note.is_empty() {
+        return b_note.to_string();
+    }
+    if b_note.is_empty() || a_note == b_note {
+        return a_note.to_string();
+    }
+
+    format!("{a_note}；{b_note}")
 }
 
 fn parse_csv_line(line: &str) -> Vec<String> {
@@ -1656,6 +1917,38 @@ mod tests {
         assert_eq!(result.rows[0].note, "急单");
         assert_eq!(result.rows[1].row_number, 3);
         assert_eq!(result.rows[1].note, "");
+    }
+
+    #[test]
+    fn merges_supplier_ab_models_by_exact_model_pair() {
+        let rows = vec![
+            vec!["山东沃德虎标铝材有限公司"],
+            vec!["序", "机台", "型号", "长度", "材质处", "表面处理", "支数", "备注"],
+            vec!["1", "1000T", "XT6528A", "6", "63T5", "喷灰", "36", ""],
+            vec!["2", "1000T", "XT6528B", "6", "63T5", "喷灰", "36", ""],
+            vec!["3", "1000T", "M55803AT", "6.2", "63T5", "喷灰", "18", ""],
+            vec!["4", "1000T", "M55803BT", "6.2", "63T5", "喷白", "18", ""],
+            vec!["5", "600T", "XT7003B", "6", "63T5", "喷灰", "70", ""],
+            vec!["6", "600T", "M55806I", "6.2", "63T5", "毛料", "6", ""],
+        ]
+        .into_iter()
+        .map(|row| row.into_iter().map(str::to_string).collect())
+        .collect();
+
+        let result = parse_order_item_rows(rows).expect("parse rows");
+
+        assert!(result.errors.is_empty());
+        assert_eq!(result.rows.len(), 4);
+        assert_eq!(result.rows[0].mold_code, "XT6528");
+        assert_eq!(result.rows[0].length_mm, "6000");
+        assert_eq!(result.rows[0].color, "常用灰");
+        assert_eq!(result.rows[0].quantity, "36");
+        assert_eq!(result.rows[1].mold_code, "M55803T");
+        assert_eq!(result.rows[1].length_mm, "6200");
+        assert_eq!(result.rows[1].color, "A面常用灰 B面常用白");
+        assert_eq!(result.rows[2].mold_code, "XT7003B");
+        assert_eq!(result.rows[3].mold_code, "M55806I");
+        assert_eq!(result.rows[3].color, "坯料");
     }
 
     #[test]

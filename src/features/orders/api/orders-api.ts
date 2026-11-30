@@ -50,6 +50,7 @@ export type UpsertOrderPayload = {
 export type ParsedOrderItemImportRow = {
   rowNumber: number
   productName: string
+  moldCode: string
   lengthMm: string
   color: string
   quantity: string

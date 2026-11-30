@@ -1587,7 +1587,7 @@ export function OrderFormPage() {
           <DialogHeader className="border-b px-4 py-4">
             <DialogTitle>导入订单明细</DialogTitle>
             <DialogDescription>
-              支持 CSV、XLSX、XLS；表头：商品名称、长度(mm)、颜色、数量、备注。
+              支持 CSV、XLSX、XLS；表头：商品名称、长度(mm)、颜色、数量、备注。也支持订货单的型号、长度、表面处理、支数格式，A/B 型号会自动合并。
             </DialogDescription>
           </DialogHeader>
 
@@ -1598,7 +1598,7 @@ export function OrderFormPage() {
                   {itemImportFileName || "尚未选择文件"}
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
-                  商品名称按当前客户商品精确匹配；同一商品、长度、颜色不能重复。
+                  商品名称或模具编号按当前客户商品精确匹配；同一商品、长度、颜色不能重复。
                 </div>
               </div>
               <Button

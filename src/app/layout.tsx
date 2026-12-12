@@ -57,6 +57,11 @@ const routeTitles = [
     subtitle: "管理本地数据文件与备份恢复",
     title: "系统设置",
   },
+  {
+    match: (pathname: string) => pathname === "/glass-preview",
+    subtitle: "玻璃组件预览，不影响订单数据",
+    title: "Liquid Glass 预览",
+  },
 ] as const
 
 async function startWindowDrag(event: MouseEvent<HTMLElement>) {
@@ -76,14 +81,14 @@ export function AppLayout() {
     routeTitles.find((item) => item.match(pathname)) ?? routeTitles[0]
 
   return (
-    <main className="flex h-dvh overflow-hidden bg-background pt-9 text-foreground">
+    <main className="flex h-dvh gap-4 overflow-hidden p-4 pt-12 text-foreground">
       <div
-        className="fixed inset-x-0 top-0 z-50 h-9 border-b bg-sidebar/95 shadow-[0_1px_0_oklch(1_0_0/70%)_inset]"
+        className="fixed inset-x-0 top-0 z-50 h-9"
         data-tauri-drag-region
         onMouseDown={startWindowDrag}
       />
 
-      <aside className="flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+      <aside className="flex w-64 shrink-0 flex-col overflow-hidden rounded-[22px] border border-sidebar-border bg-sidebar text-sidebar-foreground">
         <div className="px-4 py-4">
           <Link
             aria-label="ALU Order PRO"
@@ -120,7 +125,7 @@ export function AppLayout() {
                   "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm",
               }}
               className={cn(
-                "flex h-9 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors",
+                "flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors",
                 "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               )}
               key={item.to}
@@ -137,8 +142,8 @@ export function AppLayout() {
         </div>
       </aside>
 
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card/80 px-6">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+        <header className="flex h-16 shrink-0 items-center justify-between rounded-[22px] border bg-card px-6">
           <div className="min-w-0 flex-1">
             <h1 className="text-base font-semibold">{routeTitle.title}</h1>
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -147,7 +152,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <div className="min-h-0 min-w-0 flex-1 overflow-hidden p-5">
+        <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
           <Outlet />
         </div>
       </section>

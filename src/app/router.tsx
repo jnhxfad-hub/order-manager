@@ -75,6 +75,15 @@ const settingsRoute = createRoute({
   ),
 })
 
+const glassPreviewRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/glass-preview",
+  component: lazyRouteComponent(
+    () => import("@/features/glass-preview/pages/glass-preview-page"),
+    "GlassPreviewPage"
+  ),
+})
+
 const routeTree = rootRoute.addChildren([
   ordersRoute,
   newOrderRoute,
@@ -83,6 +92,7 @@ const routeTree = rootRoute.addChildren([
   productsRoute,
   inventoryRoute,
   settingsRoute,
+  glassPreviewRoute,
 ])
 
 const router = createRouter({

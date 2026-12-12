@@ -49,37 +49,37 @@
 }
 
 :root {
-    --background: oklch(0.985 0.003 247.858);
-    --foreground: oklch(0.18 0.018 250);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.18 0.018 250);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.18 0.018 250);
+    --background: oklch(0.95 0.02 210);
+    --foreground: oklch(0.2 0.03 210);
+    --card: oklch(1 0 0 / 46%);
+    --card-foreground: oklch(0.2 0.03 210);
+    --popover: oklch(1 0 0 / 78%);
+    --popover-foreground: oklch(0.2 0.03 210);
     --primary: oklch(0.43 0.105 182);
     --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.96 0.006 247);
-    --secondary-foreground: oklch(0.26 0.018 250);
-    --muted: oklch(0.955 0.006 247);
-    --muted-foreground: oklch(0.48 0.018 250);
-    --accent: oklch(0.94 0.016 182);
+    --secondary: oklch(1 0 0 / 45%);
+    --secondary-foreground: oklch(0.26 0.03 210);
+    --muted: oklch(1 0 0 / 38%);
+    --muted-foreground: oklch(0.42 0.03 210);
+    --accent: oklch(0.9 0.04 182 / 55%);
     --accent-foreground: oklch(0.28 0.07 182);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.905 0.01 247);
-    --input: oklch(0.905 0.01 247);
+    --border: oklch(1 0 0 / 62%);
+    --input: oklch(1 0 0 / 55%);
     --ring: oklch(0.58 0.11 182);
     --chart-1: oklch(0.62 0.12 182);
     --chart-2: oklch(0.66 0.13 66);
     --chart-3: oklch(0.59 0.12 260);
     --chart-4: oklch(0.61 0.15 25);
     --chart-5: oklch(0.56 0.12 315);
-    --radius: 0.5rem;
-    --sidebar: oklch(0.965 0.006 247);
-    --sidebar-foreground: oklch(0.22 0.018 250);
+    --radius: 1rem;
+    --sidebar: oklch(1 0 0 / 42%);
+    --sidebar-foreground: oklch(0.22 0.03 210);
     --sidebar-primary: oklch(0.43 0.105 182);
     --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.925 0.018 182);
+    --sidebar-accent: oklch(1 0 0 / 62%);
     --sidebar-accent-foreground: oklch(0.26 0.07 182);
-    --sidebar-border: oklch(0.895 0.012 247);
+    --sidebar-border: oklch(1 0 0 / 55%);
     --sidebar-ring: oklch(0.58 0.11 182);
 }
 
@@ -122,7 +122,13 @@
     @apply border-border outline-ring/50;
     }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background:
+      radial-gradient(560px 560px at 18% -8%, oklch(0.86 0.09 165 / 75%), transparent 65%),
+      radial-gradient(520px 520px at 88% 108%, oklch(0.85 0.07 250 / 70%), transparent 65%),
+      radial-gradient(420px 420px at 104% 22%, oklch(0.87 0.07 315 / 60%), transparent 65%),
+      linear-gradient(135deg, oklch(0.94 0.025 175), oklch(0.93 0.03 235) 55%, oklch(0.94 0.03 300));
+    background-attachment: fixed;
     }
   html {
     @apply font-sans;
@@ -130,6 +136,45 @@
   button {
     @apply cursor-default;
     }
+}
+
+/* Liquid Glass surfaces: translucent panels over the gradient backdrop. */
+@media screen {
+  .bg-card,
+  .bg-popover,
+  .bg-sidebar {
+    backdrop-filter: blur(22px) saturate(1.5);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    box-shadow:
+      0 12px 40px oklch(0.35 0.05 210 / 13%),
+      inset 0 1px 0 oklch(1 0 0 / 75%);
+  }
+
+  [data-slot="dialog-content"],
+  [data-slot="select-content"] {
+    background: oklch(1 0 0 / 78%);
+    backdrop-filter: blur(26px) saturate(1.5);
+    -webkit-backdrop-filter: blur(26px) saturate(1.5);
+    box-shadow:
+      0 24px 60px oklch(0.3 0.05 210 / 22%),
+      inset 0 1px 0 oklch(1 0 0 / 85%);
+  }
+
+  [data-slot="input"],
+  [data-slot="select-trigger"] {
+    background: oklch(1 0 0 / 52%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Sticky table cells stay near-opaque so rows scrolling under them stay readable. */
+  th.bg-card,
+  td.bg-card {
+    background: oklch(0.98 0.01 220 / 88%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: none;
+  }
 }
 
 /* Desktop pages allocate height to card bodies instead of scrolling the workspace. */
@@ -181,7 +226,9 @@
     position: sticky;
     top: 0;
     z-index: 20;
-    background: var(--color-card);
+    background: oklch(0.98 0.01 220 / 82%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
 
   .order-editor > :first-child {

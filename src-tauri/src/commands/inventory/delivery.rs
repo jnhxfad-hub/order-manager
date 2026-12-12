@@ -44,6 +44,7 @@ pub(crate) fn map_order_inventory_remainder_transfer_error(message: String) -> C
         "该订单库存已完结" => "ORDER_INVENTORY_CLOSED",
         "当前订单没有剩余库存" => "ORDER_INVENTORY_REMAINDER_EMPTY",
         "订单客户不存在" => "ORDER_CUSTOMER_NOT_FOUND",
+        "订单铝锭价为空，请先填写铝锭价再转入客户库存" => "ORDER_ALUMINUM_PRICE_REQUIRED",
         _ => "INTERNAL_ERROR",
     };
 
@@ -196,6 +197,24 @@ pub(crate) fn transfer_order_inventory_remainder_inner(
             .customer_id
             .as_deref()
             .ok_or_else(|| "订单客户不存在".to_string())?;
+        let batch_aluminum_ingot_price_x100 = if order.aluminum_ingot_price_x100 > 0 {
+            order.aluminum_ingot_price_x100
+        } else {
+            tx.query_row(
+                "SELECT aluminum_ingot_price_x100 FROM delivery_notes
+                 WHERE order_id = ?1
+                 ORDER BY created_at DESC, id DESC
+                 LIMIT 1",
+                [order_id],
+                |row| row.get::<_, i64>(0),
+            )
+            .optional()
+            .map_err(|err| format!("failed to read latest delivery note price: {err}"))?
+            .unwrap_or(0)
+        };
+        if batch_aluminum_ingot_price_x100 <= 0 {
+            return Err("订单铝锭价为空，请先填写铝锭价再转入客户库存".to_string());
+        }
         let batch_date = match &ordered_date {
             Some(date) => date.clone(),
             None => current_local_date(&tx)?,
@@ -213,7 +232,7 @@ pub(crate) fn transfer_order_inventory_remainder_inner(
             ",
             params![
                 &batch_id, customer_id, &order.customer_name, &order.customer_address,
-                ordered_date, order_id, order.aluminum_ingot_price_x100, order.pricing_tax_included,
+                ordered_date, order_id, batch_aluminum_ingot_price_x100, order.pricing_tax_included,
                 order.processing_fees.bridge, order.processing_fees.powder,
                 order.processing_fees.billet, order.processing_fees.oxidation,
                 order.processing_fees.electrophoresis, order_id, &order.note

@@ -9,6 +9,7 @@ import type {
 } from "@/features/inventory/types"
 import { isTauriRuntime } from "@/lib/browser-runtime"
 import {
+  browserFallbackDeliveryNotes,
   browserFallbackInventory,
   browserFallbackCustomerInventoryBatches,
   browserFallbackCustomerInventoryMovements,
@@ -33,6 +34,7 @@ import {
   saveBrowserFallbackCustomerInventoryToStorage,
   getNextBrowserFallbackCustomerInventoryBatchId,
   getBrowserFallbackCustomerInventoryStockId,
+  syncBrowserFallbackDeliveryNotesFromStorage,
   syncBrowserFallbackOrderInventoryFromStorage,
 } from "./inventory-browser-fallback"
 import type {
@@ -569,6 +571,7 @@ export async function transferOrderInventoryRemainder(
 
     syncBrowserFallbackOrderInventoryFromStorage()
     syncBrowserFallbackCustomerInventoryFromStorage()
+    syncBrowserFallbackDeliveryNotesFromStorage()
     const orders = loadBrowserFallbackOrdersFromStorage()
     const order = orders.find((item) => item.id === orderId)
     if (!order || order.status !== "ordered") throw new Error("订单不存在或未下单")
@@ -659,8 +662,21 @@ export async function transferOrderInventoryRemainder(
       }
     } else {
       if (!order.customerId) throw new Error("订单客户不存在")
+      const latestDeliveryPriceX100 = Array.from(
+        browserFallbackDeliveryNotes.values()
+      )
+        .filter((note) => note.orderId === orderId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
+        ?.aluminumIngotPriceX100
+      const batchAluminumPriceX100 =
+        order.aluminumIngotPriceX100 > 0
+          ? order.aluminumIngotPriceX100
+          : (latestDeliveryPriceX100 ?? 0)
+      if (batchAluminumPriceX100 <= 0) {
+        throw new Error("订单铝锭价为空，请先填写铝锭价再转入客户库存")
+      }
       const batchPayload: CreateCustomerInventoryBatchPayload = {
-        aluminumIngotPriceX100: order.aluminumIngotPriceX100,
+        aluminumIngotPriceX100: batchAluminumPriceX100,
         billetProcessingFeeX100: order.billetProcessingFeeX100,
         bridgeProcessingFeeX100: order.bridgeProcessingFeeX100,
         customerId: order.customerId,

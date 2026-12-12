@@ -600,11 +600,7 @@ export function collectCustomerInventoryBatchSubmitState({
     errors.historicalOrderDate = historicalOrderDate.error
   }
 
-  if (
-    aluminumIngotPriceX100 !== null &&
-    values.aluminumIngotPrice.trim() &&
-    aluminumIngotPriceX100 <= 0
-  ) {
+  if (aluminumIngotPriceX100 !== null && aluminumIngotPriceX100 <= 0) {
     errors.aluminumIngotPrice = "铝锭价必须大于 0"
   }
 

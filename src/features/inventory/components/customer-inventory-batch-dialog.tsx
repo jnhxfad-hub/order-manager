@@ -261,14 +261,16 @@ export function CustomerInventoryBatchDialog({
 
             <div className="grid gap-3 md:grid-cols-6">
               <div className="space-y-2">
-                <Label>铝锭价</Label>
+                <Label>
+                  铝锭价 <span className="text-destructive">*</span>
+                </Label>
                 <Input
                   disabled={isReadOnly}
                   inputMode="decimal"
                   onChange={(event) => {
                     onFormValueChange("aluminumIngotPrice", event.target.value)
                   }}
-                  placeholder="可空，出库时填写周均价"
+                  placeholder="请输入铝锭价"
                   value={formValues.aluminumIngotPrice}
                 />
                 <FieldError message={errors.aluminumIngotPrice} />

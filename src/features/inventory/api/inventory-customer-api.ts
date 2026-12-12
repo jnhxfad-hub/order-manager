@@ -246,8 +246,8 @@ export async function createCustomerInventoryBatch(
         payload.historicalOrderDate
       )
 
-    if (payload.aluminumIngotPriceX100 < 0) {
-      throw new Error("铝锭价不能小于 0")
+    if (payload.aluminumIngotPriceX100 <= 0) {
+      throw new Error("铝锭价必须大于 0")
     }
 
     if (normalizedItems.length === 0) {
@@ -535,8 +535,8 @@ export async function updateCustomerInventoryBatch(
         payload.historicalOrderDate
       )
 
-    if (payload.aluminumIngotPriceX100 < 0) {
-      throw new Error("铝锭价不能小于 0")
+    if (payload.aluminumIngotPriceX100 <= 0) {
+      throw new Error("铝锭价必须大于 0")
     }
 
     if (normalizedItems.length === 0) {

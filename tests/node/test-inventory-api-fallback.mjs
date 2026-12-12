@@ -1939,7 +1939,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryBatch({
-      aluminumIngotPriceX100: -1,
+      aluminumIngotPriceX100: 0,
       billetProcessingFeeX100: 0,
       bridgeProcessingFeeX100: 0,
       customerId: "history-customer",
@@ -1960,7 +1960,7 @@ await assert.rejects(
       powderProcessingFeeX100: 100,
       pricingTaxIncluded: true,
     }),
-  /铝锭价不能小于 0/,
+  /铝锭价必须大于 0/,
 );
 await assert.rejects(
   () =>
@@ -2333,7 +2333,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     updateCustomerInventoryBatch({
-      aluminumIngotPriceX100: -1,
+      aluminumIngotPriceX100: 0,
       batchId: "KH-20260620001",
       billetProcessingFeeX100: 0,
       bridgeProcessingFeeX100: 0,
@@ -2353,7 +2353,7 @@ await assert.rejects(
       powderProcessingFeeX100: 120,
       pricingTaxIncluded: true,
     }),
-  /铝锭价不能小于 0/,
+  /铝锭价必须大于 0/,
 );
 await assert.rejects(
   () =>

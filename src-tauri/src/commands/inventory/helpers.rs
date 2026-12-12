@@ -2757,10 +2757,8 @@ pub(crate) fn parse_customer_inventory_import_rows(
         {
             row_errors.push("历史下单日期格式必须为 YYYY-MM-DD".to_string());
         }
-        if aluminum_ingot_price_x100.is_none()
-            || aluminum_ingot_price_x100.is_some_and(|value| value < 0)
-        {
-            row_errors.push("铝锭价必须为非负金额".to_string());
+        if aluminum_ingot_price_x100.is_none_or(|value| value <= 0) {
+            row_errors.push("铝锭价必须为大于 0 的金额".to_string());
         }
         if pricing_tax_included.is_none() {
             row_errors.push("计价方式必须为含税或不含税".to_string());

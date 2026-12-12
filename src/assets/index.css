@@ -167,6 +167,25 @@
     -webkit-backdrop-filter: blur(10px);
   }
 
+  /* Unified table style across every list page: one header tint, one row
+     divider colour and one hover, regardless of per-page utility classes. */
+  [data-slot="table-header"] th {
+    background: oklch(1 0 0 / 52%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  [data-slot="table"] tr {
+    border-bottom-color: oklch(0.45 0.03 210 / 13%);
+  }
+
+  [data-slot="table-body"] tr:hover {
+    background: oklch(1 0 0 / 42%);
+  }
+
   /* Sticky table cells stay near-opaque so rows scrolling under them stay readable. */
   th.bg-card,
   td.bg-card {

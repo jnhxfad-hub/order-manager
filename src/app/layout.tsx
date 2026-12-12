@@ -111,7 +111,7 @@ function WindowControls() {
       </button>
       <button
         aria-label="关闭"
-        className={`${buttonClass} hover:bg-red-500 hover:text-white`}
+        className="flex h-9 w-12 items-center justify-center text-foreground/70 transition-colors hover:bg-red-500 hover:text-white"
         onClick={() => void getCurrentWindow().close()}
         type="button"
       >

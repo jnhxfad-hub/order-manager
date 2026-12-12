@@ -5,9 +5,12 @@ import {
   Blocks,
   Boxes,
   ClipboardList,
+  Minus,
   PackageSearch,
   Settings,
+  Square,
   UsersRound,
+  X,
 } from "lucide-react"
 
 import { Separator } from "@/components/ui/separator"
@@ -73,6 +76,51 @@ async function startWindowDrag(event: MouseEvent<HTMLElement>) {
   await getCurrentWindow().startDragging()
 }
 
+// Windows has no native title bar (see lib.rs), so it gets custom controls.
+const isWindows =
+  typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent)
+
+function WindowControls() {
+  if (!isWindows) {
+    return null
+  }
+
+  const buttonClass =
+    "flex h-9 w-12 items-center justify-center text-foreground/70 transition-colors hover:bg-white/50 hover:text-foreground"
+
+  return (
+    <div
+      className="absolute top-0 right-0 flex"
+      onMouseDown={(event) => event.stopPropagation()}
+    >
+      <button
+        aria-label="最小化"
+        className={buttonClass}
+        onClick={() => void getCurrentWindow().minimize()}
+        type="button"
+      >
+        <Minus className="size-4" />
+      </button>
+      <button
+        aria-label="最大化"
+        className={buttonClass}
+        onClick={() => void getCurrentWindow().toggleMaximize()}
+        type="button"
+      >
+        <Square className="size-3.5" />
+      </button>
+      <button
+        aria-label="关闭"
+        className={`${buttonClass} hover:bg-red-500 hover:text-white`}
+        onClick={() => void getCurrentWindow().close()}
+        type="button"
+      >
+        <X className="size-4" />
+      </button>
+    </div>
+  )
+}
+
 export function AppLayout() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -86,7 +134,9 @@ export function AppLayout() {
         className="fixed inset-x-0 top-0 z-50 h-9"
         data-tauri-drag-region
         onMouseDown={startWindowDrag}
-      />
+      >
+        <WindowControls />
+      </div>
 
       <aside className="flex w-64 shrink-0 flex-col overflow-hidden rounded-[22px] border border-sidebar-border bg-sidebar text-sidebar-foreground">
         <div className="px-4 py-4">

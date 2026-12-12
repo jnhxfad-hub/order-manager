@@ -9,6 +9,13 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
+            // Windows ignores the macOS overlay title bar and shows a native
+            // title bar instead; drop it there and let the frontend draw
+            // its own window controls in the drag region.
+            #[cfg(windows)]
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.set_decorations(false);
+            }
             let state = db::init(app.handle()).map_err(std::io::Error::other)?;
             app.manage(state);
             Ok(())

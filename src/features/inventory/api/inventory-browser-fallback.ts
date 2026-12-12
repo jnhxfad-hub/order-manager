@@ -117,6 +117,34 @@ export function saveBrowserFallbackOrdersToStorage(orders: OrderDetail[]) {
   saveBrowserStorageJson(browserFallbackOrderStorageKey, orders)
 }
 
+export function ensureBrowserFallbackOrderAluminumPrice(
+  orderId: string,
+  aluminumIngotPriceX100: number
+) {
+  const orders = loadBrowserFallbackOrdersFromStorage()
+  const order = orders.find((item) => item.id === orderId)
+
+  if (!order) {
+    throw new Error("订单不存在或未下单")
+  }
+
+  if (order.aluminumIngotPriceX100 > 0) {
+    return
+  }
+
+  if (!(aluminumIngotPriceX100 > 0)) {
+    throw new Error("入库前请填写铝锭周均价")
+  }
+
+  saveBrowserFallbackOrdersToStorage(
+    orders.map((item) =>
+      item.id === orderId
+        ? { ...item, aluminumIngotPriceX100 }
+        : item
+    )
+  )
+}
+
 export function getBrowserFallbackOrderInventoryStockKey(
   stock: Pick<
     BrowserFallbackOrderInventoryStock,

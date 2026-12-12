@@ -1029,6 +1029,31 @@ export function getInventoryOverviewStats({
   }
 }
 
+export function formatOrderedWeekRange(orderedDate: string | null): string {
+  if (!orderedDate) {
+    return ""
+  }
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(orderedDate.trim())
+  if (!match) {
+    return ""
+  }
+
+  const date = new Date(
+    Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
+  )
+  const day = date.getUTCDay()
+  const mondayOffset = day === 0 ? -6 : 1 - day
+  const monday = new Date(date)
+  monday.setUTCDate(date.getUTCDate() + mondayOffset)
+  const friday = new Date(monday)
+  friday.setUTCDate(monday.getUTCDate() + 4)
+  const format = (value: Date) =>
+    `${value.getUTCMonth() + 1}月${value.getUTCDate()}日`
+
+  return `${format(monday)}-${format(friday)}`
+}
+
 export function buildOrderInventoryGroups(orderItems: OrderInventoryItem[]) {
   const groups = new Map<string, OrderInventoryGroup>()
 

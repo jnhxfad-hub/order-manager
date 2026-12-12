@@ -307,6 +307,7 @@ export {
   clearBatchOrderFormError,
   clearBatchOrderAllErrors,
   updateBatchOrderQuantityState,
+  updateBatchOrderAluminumPriceState,
   updateBatchOrderNoteState,
   fillBatchOrderRequiredQuantityState,
   clearBatchOrderQuantityState,

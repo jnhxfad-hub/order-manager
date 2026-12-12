@@ -26,6 +26,7 @@ import {
   getBatchOrderEnteredQuantity,
   mergeBatchOrderImageRecognitionSuccessState,
   prepareBatchOrderImageRecognitionPaths,
+  updateBatchOrderAluminumPriceState,
   updateBatchOrderNoteState,
   updateBatchOrderQuantityState,
   type BatchOrderDialogApplyState,
@@ -67,6 +68,9 @@ export function useBatchOrderAdjust({
     BatchOrderInventoryRow[]
   >([]);
   const [batchOrderNote, setBatchOrderNote] = useState("");
+  const [batchOrderAluminumIngotPrice, setBatchOrderAluminumIngotPrice] =
+    useState("");
+  const [batchOrderOrderPriceX100, setBatchOrderOrderPriceX100] = useState(0);
   const [batchOrderErrors, setBatchOrderErrors] =
     useState<BatchOrderInventoryFormErrors>({});
   const [batchOrderSkippedImagePaths, setBatchOrderSkippedImagePaths] =
@@ -197,6 +201,8 @@ export function useBatchOrderAdjust({
   }
 
   function applyBatchOrderDialogState(state: BatchOrderDialogApplyState) {
+    setBatchOrderAluminumIngotPrice(state.aluminumIngotPrice);
+    setBatchOrderOrderPriceX100(state.orderAluminumIngotPriceX100);
     setBatchOrderErrors(state.errors);
     setBatchOrderNote(state.note);
     setBatchOrderRows(state.rows);
@@ -216,7 +222,12 @@ export function useBatchOrderAdjust({
   }
 
   function applyBatchOrderNoteUpdateState(state: BatchOrderNoteUpdateState) {
-    setBatchOrderNote(state.note);
+    if (state.note !== undefined) {
+      setBatchOrderNote(state.note);
+    }
+    if (state.aluminumIngotPrice !== undefined) {
+      setBatchOrderAluminumIngotPrice(state.aluminumIngotPrice);
+    }
     setBatchOrderErrors(state.errors);
   }
 
@@ -266,6 +277,16 @@ export function useBatchOrderAdjust({
     });
 
     applyBatchOrderRowsUpdateState(nextState);
+    adjustOrderInventoryBatchMutation.reset();
+  }
+
+  function updateBatchOrderAluminumIngotPrice(aluminumIngotPrice: string) {
+    const nextState = updateBatchOrderAluminumPriceState({
+      aluminumIngotPrice,
+      errors: batchOrderErrors,
+    });
+
+    applyBatchOrderNoteUpdateState(nextState);
     adjustOrderInventoryBatchMutation.reset();
   }
 
@@ -436,7 +457,9 @@ export function useBatchOrderAdjust({
     event.preventDefault();
 
     const { errors, payload } = collectBatchOrderAdjustmentSubmitState({
+      aluminumIngotPrice: batchOrderAluminumIngotPrice,
       note: batchOrderNote,
+      orderAluminumIngotPriceX100: batchOrderOrderPriceX100,
       orderId: selectedOrderId,
       rows: batchOrderRows,
     });
@@ -453,6 +476,7 @@ export function useBatchOrderAdjust({
     applyBatchOrderImageRecognition,
     areBatchOrderQuantitiesEmpty,
     batchOrderAdjustOpen,
+    batchOrderAluminumIngotPrice,
     batchOrderCurrentPreviewImage,
     batchOrderEnteredQuantity,
     batchOrderErrors,
@@ -480,6 +504,7 @@ export function useBatchOrderAdjust({
     setBatchOrderImagePreviewOpen,
     submitBatchOrderAdjustment,
     toggleBatchOrderImageRawTextOpen,
+    updateBatchOrderAluminumIngotPrice,
     updateBatchOrderNote,
     updateBatchOrderPreviewRotation,
     updateBatchOrderQuantity,

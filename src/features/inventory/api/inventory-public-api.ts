@@ -29,6 +29,7 @@ import {
   cloneBrowserFallbackOrderInventoryItem,
   cloneBrowserFallbackInventoryMovement,
   sortBrowserFallbackInventoryMovements,
+  ensureBrowserFallbackOrderAluminumPrice,
   ensureBrowserFallbackOrderInventoryUnlocked,
   syncBrowserFallbackCustomerInventoryFromStorage,
   saveBrowserFallbackCustomerInventoryToStorage,
@@ -227,6 +228,13 @@ export async function adjustOrderInventory(payload: AdjustOrderInventoryPayload)
 
     syncBrowserFallbackOrderInventoryFromStorage()
     ensureBrowserFallbackOrderInventoryUnlocked(orderId)
+    if (movementType === "produce") {
+      ensureBrowserFallbackOrderAluminumPrice(
+        orderId,
+        payload.aluminumIngotPriceX100 ?? 0
+      )
+      syncBrowserFallbackOrderInventoryFromStorage()
+    }
     const stockItem = browserFallbackInventory.orderItems.find(
       (item) =>
         item.orderId === orderId &&
@@ -334,6 +342,11 @@ export async function adjustOrderInventoryBatch(
 
     syncBrowserFallbackOrderInventoryFromStorage()
     ensureBrowserFallbackOrderInventoryUnlocked(orderId)
+    ensureBrowserFallbackOrderAluminumPrice(
+      orderId,
+      payload.aluminumIngotPriceX100 ?? 0
+    )
+    syncBrowserFallbackOrderInventoryFromStorage()
     const currentStocks = loadBrowserFallbackOrderInventoryStocksFromStorage()
     const stockByKey = new Map(
       currentStocks.map((stock) => [
@@ -457,6 +470,11 @@ export async function transferPublicInventoryToOrder(
 
     syncBrowserFallbackOrderInventoryFromStorage()
     ensureBrowserFallbackOrderInventoryUnlocked(orderId)
+    ensureBrowserFallbackOrderAluminumPrice(
+      orderId,
+      payload.aluminumIngotPriceX100 ?? 0
+    )
+    syncBrowserFallbackOrderInventoryFromStorage()
     const orderStockItem = browserFallbackInventory.orderItems.find(
       (item) =>
         item.orderId === orderId &&

@@ -63,12 +63,15 @@ export const defaultInventoryFormValues: InventoryFormValues = {
 }
 
 export const defaultOrderInventoryFormValues: OrderInventoryFormValues = {
+  aluminumIngotPrice: "",
   color: "",
   currentQuantity: 0,
   lengthMm: 0,
   moldCode: "",
   movementType: "produce",
   note: "",
+  orderAluminumIngotPriceX100: 0,
+  orderedDate: null,
   orderId: "",
   productId: "",
   productName: "",
@@ -77,11 +80,14 @@ export const defaultOrderInventoryFormValues: OrderInventoryFormValues = {
 }
 
 export const defaultTransferInventoryFormValues: TransferInventoryFormValues = {
+  aluminumIngotPrice: "",
   color: "",
   currentQuantity: 0,
   lengthMm: 0,
   moldCode: "",
   note: "",
+  orderAluminumIngotPriceX100: 0,
+  orderedDate: null,
   orderId: "",
   productId: "",
   productName: "",
@@ -283,12 +289,15 @@ export function createOrderInventoryFormValues({
   movementType: OrderInventoryMovementType
 }): OrderInventoryFormValues {
   return {
+    aluminumIngotPrice: "",
     color: item.color,
     currentQuantity: item.orderQuantity,
     lengthMm: item.lengthMm,
     moldCode: item.moldCode,
     movementType,
     note: "",
+    orderAluminumIngotPriceX100: item.aluminumIngotPriceX100,
+    orderedDate: item.orderedDate,
     orderId: item.orderId,
     productId: item.productId,
     productName: item.productName,
@@ -339,11 +348,14 @@ export function createTransferInventoryFormValues(
   )
 
   return {
+    aluminumIngotPrice: "",
     color: item.color,
     currentQuantity: item.orderQuantity,
     lengthMm: item.lengthMm,
     moldCode: item.moldCode,
     note: "",
+    orderAluminumIngotPriceX100: item.aluminumIngotPriceX100,
+    orderedDate: item.orderedDate,
     orderId: item.orderId,
     productId: item.productId,
     productName: item.productName,

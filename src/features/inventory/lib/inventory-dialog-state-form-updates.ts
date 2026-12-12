@@ -1,3 +1,4 @@
+import { parseMoneyToX100 } from "@/lib/money"
 import { parseIntegerInput } from "@/lib/number-input"
 import type {
   CustomerInventoryAdjustDialogApplyState,
@@ -167,6 +168,19 @@ export function collectOrderInventoryAdjustmentSubmitState(
 ): OrderInventoryAdjustmentSubmitState {
   const errors: OrderInventoryFormErrors = {}
   const quantity = parseIntegerInput(values.quantity)
+  const needsAluminumPrice =
+    values.movementType === "produce" &&
+    values.orderAluminumIngotPriceX100 <= 0
+  const enteredAluminumPriceX100 = parseMoneyToX100(
+    values.aluminumIngotPrice ?? "",
+  )
+
+  if (
+    needsAluminumPrice &&
+    (enteredAluminumPriceX100 === null || enteredAluminumPriceX100 <= 0)
+  ) {
+    errors.aluminumIngotPrice = "入库前请填写铝锭周均价"
+  }
 
   if (!values.productId) {
     errors.productId = "请选择商品"
@@ -189,6 +203,10 @@ export function collectOrderInventoryAdjustmentSubmitState(
   return {
     errors,
     payload: {
+      aluminumIngotPriceX100:
+        values.orderAluminumIngotPriceX100 > 0
+          ? values.orderAluminumIngotPriceX100
+          : (enteredAluminumPriceX100 ?? 0),
       color: values.color,
       lengthMm: values.lengthMm,
       movementType: values.movementType,
@@ -329,6 +347,17 @@ export function collectTransferInventorySubmitState(
 ): TransferInventorySubmitState {
   const errors: TransferInventoryFormErrors = {}
   const quantity = parseIntegerInput(values.quantity)
+  const needsAluminumPrice = values.orderAluminumIngotPriceX100 <= 0
+  const enteredAluminumPriceX100 = parseMoneyToX100(
+    values.aluminumIngotPrice ?? "",
+  )
+
+  if (
+    needsAluminumPrice &&
+    (enteredAluminumPriceX100 === null || enteredAluminumPriceX100 <= 0)
+  ) {
+    errors.aluminumIngotPrice = "入库前请填写铝锭周均价"
+  }
 
   if (quantity === null || quantity <= 0) {
     errors.quantity = "转入数量必须大于 0"
@@ -343,6 +372,10 @@ export function collectTransferInventorySubmitState(
   return {
     errors,
     payload: {
+      aluminumIngotPriceX100:
+        values.orderAluminumIngotPriceX100 > 0
+          ? values.orderAluminumIngotPriceX100
+          : (enteredAluminumPriceX100 ?? 0),
       color: values.color,
       lengthMm: values.lengthMm,
       note: values.note.trim() || `转入订单 ${values.orderId}`,

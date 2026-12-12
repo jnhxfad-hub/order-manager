@@ -337,6 +337,7 @@ export function InventoryPage() {
     batchOrderImageRawTextOpen,
     batchOrderImageRawTexts,
     batchOrderImageUnresolvedCount,
+    batchOrderAluminumIngotPrice,
     batchOrderNote,
     batchOrderRecognizedImagePaths,
     batchOrderRows,
@@ -353,6 +354,7 @@ export function InventoryPage() {
     setBatchOrderImagePreviewOpen,
     submitBatchOrderAdjustment,
     toggleBatchOrderImageRawTextOpen,
+    updateBatchOrderAluminumIngotPrice,
     updateBatchOrderNote,
     updateBatchOrderPreviewRotation,
     updateBatchOrderQuantity,
@@ -1042,7 +1044,9 @@ export function InventoryPage() {
         isSubmitPending={adjustOrderInventoryBatchMutation.isPending}
         isWriting={isWriting}
         matchedImageCount={batchOrderImageMatchedCount}
+        aluminumIngotPrice={batchOrderAluminumIngotPrice}
         note={batchOrderNote}
+        onAluminumIngotPriceChange={updateBatchOrderAluminumIngotPrice}
         onApplyImageRecognition={applyBatchOrderImageRecognition}
         onClearQuantities={clearBatchOrderQuantities}
         onFillRequiredQuantities={fillBatchOrderRequiredQuantities}

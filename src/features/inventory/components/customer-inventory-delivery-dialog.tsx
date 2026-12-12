@@ -33,7 +33,10 @@ import {
   type CustomerInventoryDeliveryRow,
 } from "@/features/inventory/lib/inventory-utils"
 import type { CustomerInventoryBatch } from "@/features/inventory/types"
-import { formatOptionalCurrencyX100 } from "@/lib/money"
+import {
+  formatCurrencyX100,
+  formatOptionalCurrencyX100,
+} from "@/lib/money"
 import {
   getProcessingCategoryLabel,
   type ProcessingCategory,
@@ -235,6 +238,24 @@ export function CustomerInventoryDeliveryDialog({
                 </div>
                 {!hasMultipleCustomerInventoryDeliveryPriceGroups && (
                   <>
+                    {selectedCustomerInventoryDeliveryBatches.length > 0 &&
+                    selectedCustomerInventoryDeliveryBatches.every(
+                      (batch) =>
+                        batch.aluminumIngotPriceX100 > 0 &&
+                        batch.aluminumIngotPriceX100 ===
+                          selectedCustomerInventoryDeliveryBatches[0]
+                            .aluminumIngotPriceX100,
+                    ) ? (
+                      <div className="grid gap-2">
+                        <Label>铝锭周均价</Label>
+                        <div className="flex h-9 items-center rounded-md border bg-muted/30 px-3 text-sm font-semibold tabular-nums">
+                          {formatCurrencyX100(
+                            selectedCustomerInventoryDeliveryBatches[0]
+                              .aluminumIngotPriceX100,
+                          )}
+                        </div>
+                      </div>
+                    ) : (
                     <div className="grid gap-2">
                       <Label htmlFor="customer-inventory-aluminum-ingot-price">
                         铝锭周均价<span className="text-destructive">*</span>
@@ -264,7 +285,7 @@ export function CustomerInventoryDeliveryDialog({
                         }
                         placeholder={
                           customerInventoryDeliveryErrors.aluminumIngotPrice ??
-                          "请输入本周均价"
+                          "请输入下单周均价"
                         }
                         step="0.01"
                         type="number"
@@ -273,6 +294,7 @@ export function CustomerInventoryDeliveryDialog({
                         }
                       />
                     </div>
+                    )}
                     <div className="grid gap-2">
                       <Label htmlFor="customer-inventory-extra-charge-name">
                         收费名称
@@ -615,7 +637,7 @@ export function CustomerInventoryDeliveryDialog({
                                 placeholder={
                                   customerInventoryDeliveryErrors[
                                     `${priceGroup.key}-aluminumIngotPrice`
-                                  ] ?? "请输入本周均价"
+                                  ] ?? "请输入下单周均价"
                                 }
                                 step="0.01"
                                 type="number"

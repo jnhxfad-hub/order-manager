@@ -23,16 +23,19 @@ import {
 import { BatchOrderOcrResultPanel } from "@/features/inventory/components/batch-order-ocr-preview"
 import type { BatchOrderInventoryFormErrors } from "@/features/inventory/lib/inventory-dialog-state"
 import {
+  formatOrderedWeekRange,
   getInventoryDetailKey,
   getOrderInventoryStatus,
   type BatchOrderImageRecognitionMatch,
   type BatchOrderInventoryRow,
   type OrderInventoryGroup,
 } from "@/features/inventory/lib/inventory-utils"
+import { formatCurrencyX100 } from "@/lib/money"
 import { parseIntegerInput } from "@/lib/number-input"
 import { cn } from "@/lib/utils"
 
 type BatchOrderAdjustDialogProps = {
+  aluminumIngotPrice: string
   areQuantitiesEmpty: boolean
   enteredQuantity: number
   errors: BatchOrderInventoryFormErrors
@@ -44,6 +47,7 @@ type BatchOrderAdjustDialogProps = {
   isWriting: boolean
   matchedImageCount: number
   note: string
+  onAluminumIngotPriceChange: (value: string) => void
   onApplyImageRecognition: () => void
   onClearQuantities: () => void
   onFillRequiredQuantities: () => void
@@ -70,6 +74,7 @@ type BatchOrderAdjustDialogProps = {
 }
 
 export function BatchOrderAdjustDialog({
+  aluminumIngotPrice,
   areQuantitiesEmpty,
   enteredQuantity,
   errors,
@@ -82,6 +87,7 @@ export function BatchOrderAdjustDialog({
   isWriting,
   matchedImageCount,
   note,
+  onAluminumIngotPriceChange,
   onApplyImageRecognition,
   onClearQuantities,
   onFillRequiredQuantities,
@@ -297,6 +303,42 @@ export function BatchOrderAdjustDialog({
                 </TableBody>
               </Table>
             </div>
+
+            {(selectedOrderGroup?.aluminumIngotPriceX100 ?? 0) > 0 ? (
+              <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2 text-sm">
+                <span className="text-muted-foreground">铝锭周均价</span>
+                <span className="font-semibold tabular-nums">
+                  {formatCurrencyX100(
+                    selectedOrderGroup?.aluminumIngotPriceX100 ?? 0,
+                  )}
+                </span>
+              </div>
+            ) : (
+              <div className="grid gap-2">
+                <Label htmlFor="batch-order-aluminum-price">
+                  铝锭周均价 <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  aria-invalid={Boolean(errors.aluminumIngotPrice)}
+                  id="batch-order-aluminum-price"
+                  inputMode="decimal"
+                  min={0}
+                  onChange={(event) =>
+                    onAluminumIngotPriceChange(event.target.value)
+                  }
+                  placeholder={
+                    formatOrderedWeekRange(
+                      selectedOrderGroup?.orderedDate ?? null,
+                    )
+                      ? `下单周 ${formatOrderedWeekRange(selectedOrderGroup?.orderedDate ?? null)} 长江A00周均价`
+                      : "下单周长江A00周均价"
+                  }
+                  type="number"
+                  value={aluminumIngotPrice}
+                />
+                <FieldError message={errors.aluminumIngotPrice} />
+              </div>
+            )}
 
             <div className="grid gap-2">
               <Label htmlFor="batch-order-inventory-note">备注</Label>

@@ -103,6 +103,7 @@ const {
   buildCustomerInventoryDeliveryGroups,
   buildCustomerInventoryDeliveryPriceGroups,
   buildOrderInventoryGroups,
+  formatOrderedWeekRange,
   createCustomerInventoryDeliveryWeightRows,
   dedupeBatchOrderImageRecognitionMatches,
   deliveryWeightFields,
@@ -748,9 +749,11 @@ assert.deepEqual(
 );
 assert.deepEqual(
   createTransferInventoryFormValues({
+    aluminumIngotPriceX100: 2_100_000,
     color: "灰色",
     lengthMm: 6000,
     moldCode: "G5501",
+    orderedDate: "2026-06-22",
     orderId: "ALU20260621001",
     orderQuantity: 2,
     productId: "p1",
@@ -759,11 +762,14 @@ assert.deepEqual(
     requiredQuantity: 5,
   }),
   {
+    aluminumIngotPrice: "",
     color: "灰色",
     currentQuantity: 2,
     lengthMm: 6000,
     moldCode: "G5501",
     note: "",
+    orderAluminumIngotPriceX100: 2_100_000,
+    orderedDate: "2026-06-22",
     orderId: "ALU20260621001",
     productId: "p1",
     productName: "灰色边框",
@@ -773,6 +779,7 @@ assert.deepEqual(
   },
 );
 const transferInventoryDialogValues = createTransferInventoryFormValues({
+  aluminumIngotPriceX100: 2_100_000,
   color: "灰色",
   lengthMm: 6000,
   moldCode: "G5501",
@@ -788,11 +795,14 @@ assert.deepEqual(
   {
     errors: {},
     values: {
+      aluminumIngotPrice: "",
       color: "灰色",
       currentQuantity: 2,
       lengthMm: 6000,
       moldCode: "G5501",
       note: "",
+      orderAluminumIngotPriceX100: 2_100_000,
+      orderedDate: undefined,
       orderId: "ALU20260621001",
       productId: "p1",
       productName: "灰色边框",
@@ -835,11 +845,14 @@ assert.equal(
 );
 assert.deepEqual(
   collectTransferInventorySubmitState({
+    aluminumIngotPrice: "",
     color: "灰色",
     currentQuantity: 0,
     lengthMm: 6000,
     moldCode: "G5501",
     note: "",
+    orderAluminumIngotPriceX100: 2_100_000,
+    orderedDate: "2026-06-22",
     orderId: "ALU20260621001",
     productId: "p1",
     productName: "灰色边框",
@@ -850,6 +863,7 @@ assert.deepEqual(
   {
     errors: {},
     payload: {
+      aluminumIngotPriceX100: 2_100_000,
       color: "灰色",
       lengthMm: 6000,
       note: "转入订单 ALU20260621001",
@@ -861,11 +875,14 @@ assert.deepEqual(
 );
 assert.deepEqual(
   collectTransferInventorySubmitState({
+    aluminumIngotPrice: "",
     color: "灰色",
     currentQuantity: 0,
     lengthMm: 6000,
     moldCode: "G5501",
     note: "",
+    orderAluminumIngotPriceX100: 2_100_000,
+    orderedDate: "2026-06-22",
     orderId: "ALU20260621001",
     productId: "p1",
     productName: "灰色边框",
@@ -3776,6 +3793,7 @@ const dialogGroup = {
   orderNote: "完整订单备注",
   items: [
     {
+      aluminumIngotPriceX100: 2000000,
       color: "灰色",
       customerAddress: "验收地址",
       customerName: "验收客户",
@@ -3794,6 +3812,7 @@ const dialogGroup = {
       requiredQuantity: 5,
     },
     {
+      aluminumIngotPriceX100: 2000000,
       color: "坯料",
       customerAddress: "验收地址",
       customerName: "验收客户",
@@ -3812,6 +3831,7 @@ const dialogGroup = {
       requiredQuantity: 2,
     },
     {
+      aluminumIngotPriceX100: 2000000,
       color: "白色",
       customerAddress: "验收地址",
       customerName: "验收客户",
@@ -3838,18 +3858,28 @@ const batchRows = createBatchOrderRows(dialogGroup);
 assert.deepEqual(batchRows.map((row) => row.quantity), ["", "", ""]);
 assert.deepEqual(createBatchOrderDialogApplyState({ rows: batchRows }), {
   ...defaultBatchOrderImageRecognitionUiState,
+  aluminumIngotPrice: "",
   errors: {},
   note: "",
+  orderAluminumIngotPriceX100: 0,
+  orderedDate: null,
   rows: batchRows,
 });
 assert.deepEqual(createEmptyBatchOrderDialogApplyState(), {
   ...defaultBatchOrderImageRecognitionUiState,
+  aluminumIngotPrice: "",
   errors: {},
   note: "",
+  orderAluminumIngotPriceX100: 0,
+  orderedDate: null,
   rows: [],
 });
 assert.deepEqual(createBatchOrderDialogOpenState(dialogGroup), {
-  dialogApplyState: createBatchOrderDialogApplyState({ rows: batchRows }),
+  dialogApplyState: createBatchOrderDialogApplyState({
+    orderAluminumIngotPriceX100: dialogGroup.aluminumIngotPriceX100,
+    orderedDate: dialogGroup.orderedDate,
+    rows: batchRows,
+  }),
   open: true,
 });
 assert.deepEqual(createBatchOrderDialogCloseState(), {
@@ -3928,12 +3958,15 @@ assert.deepEqual(
     movementType: "produce",
   }),
   {
+    aluminumIngotPrice: "",
     color: "灰色",
     currentQuantity: 3,
     lengthMm: 6000,
     moldCode: "G5501",
     movementType: "produce",
     note: "",
+    orderAluminumIngotPriceX100: 2000000,
+    orderedDate: "2026-06-23",
     orderId: "ALU20260623001",
     productId: "p1",
     productName: "商品 1",
@@ -3950,12 +3983,15 @@ assert.deepEqual(
   {
     errors: {},
     values: {
+      aluminumIngotPrice: "",
       color: "灰色",
       currentQuantity: 3,
       lengthMm: 6000,
       moldCode: "G5501",
       movementType: "produce",
       note: "",
+      orderAluminumIngotPriceX100: 2000000,
+      orderedDate: "2026-06-23",
       orderId: "ALU20260623001",
       productId: "p1",
       productName: "商品 1",
@@ -3997,6 +4033,7 @@ assert.deepEqual(
   {
     errors: {},
     payload: {
+      aluminumIngotPriceX100: dialogGroup.aluminumIngotPriceX100,
       color: "灰色",
       lengthMm: 6000,
       movementType: "ship",
@@ -4446,12 +4483,14 @@ assert.equal(
 assert.deepEqual(
   collectBatchOrderAdjustmentSubmitState({
     note: " 入库备注 ",
+    orderAluminumIngotPriceX100: 2_100_000,
     orderId: "ALU20260623001",
     rows: [{ ...batchRows[0], quantity: "2" }],
   }),
   {
     errors: {},
     payload: {
+      aluminumIngotPriceX100: 2_100_000,
       items: [
         { color: "灰色", lengthMm: 6000, productId: "p1", quantity: 2 },
       ],
@@ -4474,6 +4513,7 @@ assert.deepEqual(
 assert.deepEqual(
   collectBatchOrderAdjustmentSubmitState({
     note: "",
+    orderAluminumIngotPriceX100: 2_100_000,
     orderId: "ALU20260623001",
     rows: clearBatchOrderQuantities(batchRows),
   }),
@@ -4482,6 +4522,51 @@ assert.deepEqual(
     payload: null,
   },
 );
+
+// 入库前必须带铝锭周均价：订单未定价时单个/批量/转入都要填，填了回填订单
+assert.equal(
+  collectOrderInventoryAdjustmentSubmitState({
+    ...createOrderInventoryFormValues({
+      item: { ...dialogGroup.items[0], aluminumIngotPriceX100: 0 },
+      movementType: "produce",
+    }),
+    quantity: "2",
+  }).errors.aluminumIngotPrice,
+  "入库前请填写铝锭周均价",
+);
+assert.equal(
+  collectOrderInventoryAdjustmentSubmitState({
+    ...createOrderInventoryFormValues({
+      item: { ...dialogGroup.items[0], aluminumIngotPriceX100: 0 },
+      movementType: "produce",
+    }),
+    aluminumIngotPrice: "21350.50",
+    quantity: "2",
+  }).payload.aluminumIngotPriceX100,
+  2_135_050,
+);
+assert.equal(
+  collectBatchOrderAdjustmentSubmitState({
+    note: "",
+    orderAluminumIngotPriceX100: 0,
+    orderId: "ALU20260623001",
+    rows: [{ ...batchRows[0], quantity: "2" }],
+  }).errors.aluminumIngotPrice,
+  "入库前请填写铝锭周均价",
+);
+assert.equal(
+  collectBatchOrderAdjustmentSubmitState({
+    aluminumIngotPrice: "21350",
+    note: "",
+    orderAluminumIngotPriceX100: 0,
+    orderId: "ALU20260623001",
+    rows: [{ ...batchRows[0], quantity: "2" }],
+  }).payload.aluminumIngotPriceX100,
+  2_135_000,
+);
+assert.equal(formatOrderedWeekRange("2026-12-09"), "12月7日-12月11日");
+assert.equal(formatOrderedWeekRange("2026-12-13"), "12月7日-12月11日");
+assert.equal(formatOrderedWeekRange(null), "");
 
 const deliveryRows = createDeliveryNoteRows(dialogGroup);
 assert.equal(createDeliveryNoteFormValues(dialogGroup).pricingTaxIncluded, false);

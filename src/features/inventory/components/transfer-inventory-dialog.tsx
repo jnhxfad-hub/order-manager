@@ -15,6 +15,8 @@ import {
   type TransferInventoryFormErrors,
   type TransferInventoryFormValues,
 } from "@/features/inventory/lib/inventory-dialog-state"
+import { formatOrderedWeekRange } from "@/features/inventory/lib/inventory-utils"
+import { formatCurrencyX100 } from "@/lib/money"
 
 type TransferInventoryDialogProps = {
   errors: TransferInventoryFormErrors
@@ -123,6 +125,38 @@ export function TransferInventoryDialog({
               />
               <FieldError message={errors.quantity} />
             </div>
+
+            {formValues.orderAluminumIngotPriceX100 > 0 ? (
+              <div className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2 text-sm">
+                <span className="text-muted-foreground">铝锭周均价</span>
+                <span className="font-semibold tabular-nums">
+                  {formatCurrencyX100(formValues.orderAluminumIngotPriceX100)}
+                </span>
+              </div>
+            ) : (
+              <div className="grid gap-2">
+                <Label htmlFor="transfer-inventory-aluminum-price">
+                  铝锭周均价 <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  aria-invalid={Boolean(errors.aluminumIngotPrice)}
+                  id="transfer-inventory-aluminum-price"
+                  inputMode="decimal"
+                  min={0}
+                  onChange={(event) =>
+                    onFormValueChange("aluminumIngotPrice", event.target.value)
+                  }
+                  placeholder={
+                    formatOrderedWeekRange(formValues.orderedDate)
+                      ? `下单周 ${formatOrderedWeekRange(formValues.orderedDate)} 长江A00周均价`
+                      : "下单周长江A00周均价"
+                  }
+                  type="number"
+                  value={formValues.aluminumIngotPrice}
+                />
+                <FieldError message={errors.aluminumIngotPrice} />
+              </div>
+            )}
 
             <div className="grid gap-2">
               <Label htmlFor="transfer-inventory-note">备注</Label>

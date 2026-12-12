@@ -155,6 +155,16 @@ export function DeliveryNoteCreateDialog({
             </div>
 
             <div className="grid gap-3 md:grid-cols-4">
+              {(selectedOrderGroup?.aluminumIngotPriceX100 ?? 0) > 0 ? (
+                <div className="grid gap-2">
+                  <Label>铝锭周均价</Label>
+                  <div className="flex h-9 items-center rounded-md border bg-muted/30 px-3 text-sm font-semibold tabular-nums">
+                    {formatCurrencyX100(
+                      selectedOrderGroup?.aluminumIngotPriceX100 ?? 0,
+                    )}
+                  </div>
+                </div>
+              ) : (
               <div className="grid gap-2">
                 <Label htmlFor="delivery-aluminum-ingot-price">
                   铝锭周均价<span className="text-destructive">*</span>
@@ -182,13 +192,14 @@ export function DeliveryNoteCreateDialog({
                           : { kind: "field", field: "note" },
                     )
                   }
-                  placeholder={errors.aluminumIngotPrice ?? "请输入本周均价"}
+                  placeholder={errors.aluminumIngotPrice ?? "请输入下单周均价"}
                   step="0.01"
                   type="number"
                   value={formValues.aluminumIngotPrice}
                 />
                 <FieldError message={errors.aluminumIngotPrice} />
               </div>
+              )}
               <div className="grid gap-2">
                 <Label htmlFor="delivery-pricing-tax-included">计价方式</Label>
                 <Select

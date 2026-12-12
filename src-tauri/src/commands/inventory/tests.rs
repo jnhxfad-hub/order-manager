@@ -1423,6 +1423,7 @@ fn locks_order_inventory_after_delivery_note_is_created() {
         &conn,
         OrderInventoryAdjustmentParams {
             order_id: "ALU20260623001",
+            aluminum_ingot_price_x100: 2_000_000,
             product_id: "product-1",
             length_mm: 6000,
             color: "灰色",
@@ -1486,6 +1487,7 @@ fn locks_batch_order_inventory_after_delivery_note_is_created() {
     let error = apply_order_inventory_batch_adjustment(
         &conn,
         "ALU20260623001",
+        2_000_000,
         vec![AdjustOrderInventoryBatchItem {
             product_id: "product-1".to_string(),
             length_mm: 6000,

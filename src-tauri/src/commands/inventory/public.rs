@@ -6,7 +6,8 @@ use crate::db::AppState;
 
 use super::helpers::{
     apply_order_inventory_adjustment, apply_order_inventory_batch_adjustment,
-    ensure_order_inventory_unlocked, query_inventory_item, query_inventory_items,
+    ensure_order_aluminum_price, ensure_order_inventory_unlocked, query_inventory_item,
+    query_inventory_items,
     query_order_inventory_items, query_order_movements, query_order_product_for_inventory,
     query_product_for_inventory, query_recent_movements, write_inventory_movement,
     InventoryMovementInput, InventoryProduct, OrderInventoryAdjustmentParams,
@@ -320,6 +321,7 @@ pub fn adjust_order_inventory(
         &tx,
         OrderInventoryAdjustmentParams {
             order_id,
+            aluminum_ingot_price_x100: payload.aluminum_ingot_price_x100,
             product_id,
             length_mm: payload.length_mm,
             color,
@@ -349,6 +351,7 @@ pub(crate) fn map_order_inventory_adjust_error(message: String) -> CommandError 
         "订单库存类型不正确" => "ORDER_INVENTORY_MOVEMENT_TYPE_INVALID",
         "数量必须大于 0" => "ORDER_INVENTORY_QUANTITY_INVALID",
         "请选择订单" => "ORDER_INVENTORY_ORDER_REQUIRED",
+        "入库前请填写铝锭周均价" => "ORDER_ALUMINUM_PRICE_REQUIRED",
         "请选择商品" => "ORDER_INVENTORY_PRODUCT_REQUIRED",
         "长度必须大于 0" => "ORDER_INVENTORY_LENGTH_INVALID",
         "颜色不能为空" => "ORDER_INVENTORY_COLOR_REQUIRED",
@@ -391,7 +394,13 @@ pub fn adjust_order_inventory_batch(
         ))
     })?;
 
-    apply_order_inventory_batch_adjustment(&tx, order_id, payload.items, note)
+    apply_order_inventory_batch_adjustment(
+        &tx,
+        order_id,
+        payload.aluminum_ingot_price_x100,
+        payload.items,
+        note,
+    )
         .map_err(map_order_inventory_batch_adjust_error)?;
 
     tx.commit().map_err(|err| {
@@ -406,6 +415,7 @@ pub fn adjust_order_inventory_batch(
 pub(crate) fn map_order_inventory_batch_adjust_error(message: String) -> CommandError {
     let code = match message.as_str() {
         "请选择订单" => "ORDER_INVENTORY_ORDER_REQUIRED",
+        "入库前请填写铝锭周均价" => "ORDER_ALUMINUM_PRICE_REQUIRED",
         "请至少录入一项入库数量" => "ORDER_INVENTORY_BATCH_ITEMS_REQUIRED",
         "订单商品不能为空" => "ORDER_INVENTORY_PRODUCT_REQUIRED",
         "长度必须大于 0" => "ORDER_INVENTORY_LENGTH_INVALID",
@@ -479,6 +489,8 @@ pub fn transfer_public_inventory_to_order(
     })?;
 
     ensure_order_inventory_unlocked(&tx, order_id).map_err(map_public_inventory_transfer_error)?;
+    ensure_order_aluminum_price(&tx, order_id, payload.aluminum_ingot_price_x100)
+        .map_err(map_public_inventory_transfer_error)?;
 
     let product =
         query_order_product_for_inventory(&tx, order_id, product_id, payload.length_mm, color)
@@ -626,6 +638,7 @@ pub fn transfer_public_inventory_to_order(
 pub(crate) fn map_public_inventory_transfer_error(message: String) -> CommandError {
     let code = match message.as_str() {
         "请选择订单" => "INVENTORY_TRANSFER_ORDER_REQUIRED",
+        "入库前请填写铝锭周均价" => "ORDER_ALUMINUM_PRICE_REQUIRED",
         "请选择商品" => "INVENTORY_TRANSFER_PRODUCT_REQUIRED",
         "长度必须大于 0" => "INVENTORY_TRANSFER_LENGTH_INVALID",
         "颜色不能为空" => "INVENTORY_TRANSFER_COLOR_REQUIRED",

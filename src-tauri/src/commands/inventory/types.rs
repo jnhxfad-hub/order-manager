@@ -95,6 +95,8 @@ pub struct AdjustInventoryPayload {
 #[serde(rename_all = "camelCase")]
 pub struct AdjustOrderInventoryPayload {
     pub(crate) order_id: String,
+    #[serde(default)]
+    pub(crate) aluminum_ingot_price_x100: i64,
     pub(crate) product_id: String,
     pub(crate) length_mm: i64,
     pub(crate) color: String,
@@ -107,6 +109,8 @@ pub struct AdjustOrderInventoryPayload {
 #[serde(rename_all = "camelCase")]
 pub struct AdjustOrderInventoryBatchPayload {
     pub(crate) order_id: String,
+    #[serde(default)]
+    pub(crate) aluminum_ingot_price_x100: i64,
     pub(crate) items: Vec<AdjustOrderInventoryBatchItem>,
     pub(crate) note: String,
 }
@@ -124,6 +128,8 @@ pub struct AdjustOrderInventoryBatchItem {
 #[serde(rename_all = "camelCase")]
 pub struct TransferPublicInventoryToOrderPayload {
     pub(crate) order_id: String,
+    #[serde(default)]
+    pub(crate) aluminum_ingot_price_x100: i64,
     pub(crate) product_id: String,
     pub(crate) length_mm: i64,
     pub(crate) color: String,

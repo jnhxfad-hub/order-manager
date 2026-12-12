@@ -18,6 +18,7 @@ export type AdjustInventoryPayload = {
 
 export type AdjustOrderInventoryPayload = {
   orderId: string
+  aluminumIngotPriceX100: number
   productId: string
   lengthMm: number
   color: string
@@ -28,6 +29,7 @@ export type AdjustOrderInventoryPayload = {
 
 export type AdjustOrderInventoryBatchPayload = {
   orderId: string
+  aluminumIngotPriceX100: number
   items: Array<{
     productId: string
     lengthMm: number
@@ -39,6 +41,7 @@ export type AdjustOrderInventoryBatchPayload = {
 
 export type TransferPublicInventoryToOrderPayload = {
   orderId: string
+  aluminumIngotPriceX100: number
   productId: string
   lengthMm: number
   color: string

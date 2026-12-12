@@ -6,6 +6,7 @@ import {
   type BatchOrderInventoryRow,
   type OrderInventoryGroup,
 } from "@/features/inventory/lib/inventory-utils"
+import { parseMoneyToX100 } from "@/lib/money"
 import { parseIntegerInput } from "@/lib/number-input"
 import { defaultBatchOrderImageRecognitionUiState } from "./inventory-dialog-state-forms"
 import type {
@@ -46,16 +47,25 @@ export function createBatchOrderRows(
 }
 
 export function createBatchOrderDialogApplyState({
-  rows,
+  aluminumIngotPrice = "",
   note = "",
+  orderAluminumIngotPriceX100 = 0,
+  orderedDate = null,
+  rows,
 }: {
+  aluminumIngotPrice?: string
   note?: string
+  orderAluminumIngotPriceX100?: number
+  orderedDate?: string | null
   rows: BatchOrderInventoryRow[]
 }): BatchOrderDialogApplyState {
   return {
     ...defaultBatchOrderImageRecognitionUiState,
+    aluminumIngotPrice,
     errors: {},
     note,
+    orderAluminumIngotPriceX100,
+    orderedDate,
     rows,
   }
 }
@@ -69,6 +79,8 @@ export function createBatchOrderDialogOpenState(
 ): BatchOrderDialogOpenState {
   return {
     dialogApplyState: createBatchOrderDialogApplyState({
+      orderAluminumIngotPriceX100: group.aluminumIngotPriceX100,
+      orderedDate: group.orderedDate,
       rows: createBatchOrderRows(group),
     }),
     open: true,
@@ -171,6 +183,19 @@ export function updateBatchOrderNoteState({
   return {
     errors: clearBatchOrderFormError(errors, "form"),
     note,
+  }
+}
+
+export function updateBatchOrderAluminumPriceState({
+  aluminumIngotPrice,
+  errors,
+}: {
+  aluminumIngotPrice: string
+  errors: BatchOrderInventoryFormErrors
+}): BatchOrderNoteUpdateState {
+  return {
+    aluminumIngotPrice,
+    errors: clearBatchOrderFormError(errors, "aluminumIngotPrice"),
   }
 }
 
@@ -482,11 +507,15 @@ export function collectBatchOrderAdjustmentItems(
 }
 
 export function collectBatchOrderAdjustmentSubmitState({
+  aluminumIngotPrice = "",
   note,
+  orderAluminumIngotPriceX100 = 0,
   orderId,
   rows,
 }: {
+  aluminumIngotPrice?: string
   note: string
+  orderAluminumIngotPriceX100?: number
   orderId?: string | null
   rows: BatchOrderInventoryRow[]
 }): BatchOrderSubmitState {
@@ -498,6 +527,14 @@ export function collectBatchOrderAdjustmentSubmitState({
   }
 
   const { errors, items } = collectBatchOrderAdjustmentItems(rows)
+  const enteredAluminumPriceX100 = parseMoneyToX100(aluminumIngotPrice)
+
+  if (
+    orderAluminumIngotPriceX100 <= 0 &&
+    (enteredAluminumPriceX100 === null || enteredAluminumPriceX100 <= 0)
+  ) {
+    errors.aluminumIngotPrice = "入库前请填写铝锭周均价"
+  }
 
   if (Object.keys(errors).length > 0) {
     return {
@@ -509,6 +546,10 @@ export function collectBatchOrderAdjustmentSubmitState({
   return {
     errors,
     payload: {
+      aluminumIngotPriceX100:
+        orderAluminumIngotPriceX100 > 0
+          ? orderAluminumIngotPriceX100
+          : (enteredAluminumPriceX100 ?? 0),
       items,
       note: note.trim(),
       orderId,

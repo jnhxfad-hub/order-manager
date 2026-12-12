@@ -20,11 +20,52 @@ use super::types::{
     ParsedCustomerInventoryImportRow,
 };
 
+pub(crate) fn ensure_order_aluminum_price(
+    conn: &Connection,
+    order_id: &str,
+    aluminum_ingot_price_x100: i64,
+) -> Result<(), String> {
+    let current_price: Option<i64> = conn
+        .query_row(
+            "SELECT aluminum_ingot_price_x100 FROM orders WHERE id = ?1",
+            [order_id],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(|err| format!("failed to read order aluminum price: {err}"))?;
+
+    match current_price {
+        Some(price) if price > 0 => Ok(()),
+        Some(_) => {
+            if aluminum_ingot_price_x100 <= 0 {
+                return Err("入库前请填写铝锭周均价".to_string());
+            }
+            conn.execute(
+                "UPDATE orders
+                 SET aluminum_ingot_price_x100 = ?2, updated_at = CURRENT_TIMESTAMP
+                 WHERE id = ?1",
+                params![order_id, aluminum_ingot_price_x100],
+            )
+            .map_err(|err| format!("failed to save order aluminum price: {err}"))?;
+            Ok(())
+        }
+        None => Err("订单不存在或未下单".to_string()),
+    }
+}
+
 pub(crate) fn apply_order_inventory_adjustment(
     conn: &Connection,
     params: OrderInventoryAdjustmentParams<'_>,
 ) -> Result<(), String> {
     ensure_order_inventory_unlocked(conn, params.order_id)?;
+
+    if params.movement_type == "produce" {
+        ensure_order_aluminum_price(
+            conn,
+            params.order_id,
+            params.aluminum_ingot_price_x100,
+        )?;
+    }
 
     let product = query_order_product_for_inventory(
         conn,
@@ -114,6 +155,7 @@ pub(crate) fn apply_order_inventory_adjustment(
 pub(crate) fn apply_order_inventory_batch_adjustment(
     conn: &Connection,
     order_id: &str,
+    aluminum_ingot_price_x100: i64,
     items: Vec<AdjustOrderInventoryBatchItem>,
     note: &str,
 ) -> Result<(), String> {
@@ -141,6 +183,7 @@ pub(crate) fn apply_order_inventory_batch_adjustment(
             conn,
             OrderInventoryAdjustmentParams {
                 order_id,
+                aluminum_ingot_price_x100,
                 product_id,
                 length_mm: item.length_mm,
                 color,
@@ -156,6 +199,7 @@ pub(crate) fn apply_order_inventory_batch_adjustment(
 
 pub(crate) struct OrderInventoryAdjustmentParams<'a> {
     pub(crate) order_id: &'a str,
+    pub(crate) aluminum_ingot_price_x100: i64,
     pub(crate) product_id: &'a str,
     pub(crate) length_mm: i64,
     pub(crate) color: &'a str,

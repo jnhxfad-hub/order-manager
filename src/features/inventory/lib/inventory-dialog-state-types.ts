@@ -80,6 +80,9 @@ export type InventoryFormErrors = Partial<Record<keyof InventoryFormValues, stri
 
 export type OrderInventoryFormValues = {
   orderId: string
+  aluminumIngotPrice: string
+  orderAluminumIngotPriceX100: number
+  orderedDate: string | null
   productId: string
   productName: string
   moldCode: string
@@ -93,7 +96,7 @@ export type OrderInventoryFormValues = {
 }
 
 export type OrderInventoryFormErrors = Partial<
-  Record<"quantity" | "productId", string>
+  Record<"quantity" | "productId" | "aluminumIngotPrice", string>
 >
 
 export type CustomerInventoryBatchFormValues = {
@@ -120,6 +123,9 @@ export type CustomerInventoryBatchErrors = Partial<
 
 export type TransferInventoryFormValues = {
   orderId: string
+  aluminumIngotPrice: string
+  orderAluminumIngotPriceX100: number
+  orderedDate: string | null
   productId: string
   productName: string
   moldCode: string
@@ -132,7 +138,9 @@ export type TransferInventoryFormValues = {
   note: string
 }
 
-export type TransferInventoryFormErrors = Partial<Record<"quantity", string>>
+export type TransferInventoryFormErrors = Partial<
+  Record<"quantity" | "aluminumIngotPrice", string>
+>
 
 export type CustomerInventoryAdjustFormValues = {
   batchId: string
@@ -165,8 +173,9 @@ export type BatchOrderRowsUpdateState = {
 }
 
 export type BatchOrderNoteUpdateState = {
+  aluminumIngotPrice?: string
   errors: BatchOrderInventoryFormErrors
-  note: string
+  note?: string
 }
 
 export type BatchOrderSubmitState = {
@@ -239,8 +248,11 @@ export type BatchOrderImageRecognitionConfirmState = Pick<
 }
 
 export type BatchOrderDialogApplyState = BatchOrderImageRecognitionUiState & {
+  aluminumIngotPrice: string
   errors: BatchOrderInventoryFormErrors
   note: string
+  orderAluminumIngotPriceX100: number
+  orderedDate: string | null
   rows: BatchOrderInventoryRow[]
 }
 

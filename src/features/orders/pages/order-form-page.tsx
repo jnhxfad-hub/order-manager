@@ -1118,7 +1118,7 @@ export function OrderFormPage() {
               disabled={isReadOnly}
               inputMode="decimal"
               onBlur={() => setAluminumIngotTouched(true)}
-              placeholder="可空，出库时填写周均价"
+              placeholder="可空，入库时填写周均价"
               value={values.aluminumIngotPrice}
               onChange={(event) =>
                 updateValue("aluminumIngotPrice", event.target.value)

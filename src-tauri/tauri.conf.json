@@ -13,7 +13,7 @@
     "windows": [
       {
         "title": "订单管理系统",
-        "width": 1800,
+        "width": 1600,
         "height": 900,
         "maximized": false,
         "minWidth": 1360,

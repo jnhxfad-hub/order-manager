@@ -30,6 +30,7 @@ import type {
 } from "@/features/inventory/types"
 
 export type DeliveryNoteFormValues = {
+  aluminumIngotPrice: string
   extraCharges: Array<{ name: string; amount: string }>
   pricingTaxIncluded: boolean
   handlerName: string
@@ -46,6 +47,7 @@ export type DeliveryNoteFormValues = {
 
 export type DeliveryNoteFormErrors = Partial<
   Record<
+    | "aluminumIngotPrice"
     | "bridgeWeightKg"
     | "powderWeightKg"
     | "billetWeightKg"
@@ -421,7 +423,7 @@ export type CustomerInventoryDeliveryFocusTarget =
   | {
       kind: "price-group-field"
       priceGroupKey: string
-      field: "extraChargeAmount" | "extraChargeName"
+      field: "aluminumIngotPrice" | "extraChargeAmount" | "extraChargeName"
     }
   | {
       kind: "group-label"
@@ -431,6 +433,7 @@ export type CustomerInventoryDeliveryFocusTarget =
       kind: "field"
       field:
         | DeliveryNoteWeightKey
+        | "aluminumIngotPrice"
         | "delivery-note"
         | "extraChargeAmount"
         | "extraChargeName"
@@ -439,7 +442,12 @@ export type CustomerInventoryDeliveryFocusTarget =
 
 export type CustomerInventoryDeliveryFocusRequest =
   | { kind: "handler" }
+  | { kind: "aluminum-price" }
   | { kind: "extra-charge"; field: "extraChargeAmount" | "extraChargeName" }
+  | {
+      kind: "price-group-aluminum-price"
+      priceGroupIndex: number
+    }
   | {
       kind: "price-group-extra-charge"
       priceGroupIndex: number

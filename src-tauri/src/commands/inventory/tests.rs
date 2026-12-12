@@ -469,7 +469,7 @@ fn maps_create_customer_inventory_batch_errors_to_stable_codes() {
             "历史下单日期格式必须为 YYYY-MM-DD",
             "CUSTOMER_INVENTORY_DATE_INVALID",
         ),
-        ("铝锭价必须大于 0", "CUSTOMER_INVENTORY_PRICE_INVALID"),
+        ("铝锭价不能小于 0", "CUSTOMER_INVENTORY_PRICE_INVALID"),
         (
             "请至少添加一项客户库存",
             "CUSTOMER_INVENTORY_ITEMS_REQUIRED",
@@ -520,7 +520,7 @@ fn maps_update_customer_inventory_batch_errors_to_stable_codes() {
             "历史下单日期格式必须为 YYYY-MM-DD",
             "CUSTOMER_INVENTORY_DATE_INVALID",
         ),
-        ("铝锭价必须大于 0", "CUSTOMER_INVENTORY_PRICE_INVALID"),
+        ("铝锭价不能小于 0", "CUSTOMER_INVENTORY_PRICE_INVALID"),
         (
             "请至少添加一项客户库存",
             "CUSTOMER_INVENTORY_ITEMS_REQUIRED",

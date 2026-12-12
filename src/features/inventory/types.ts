@@ -43,6 +43,7 @@ export type InventoryMovement = {
 
 export type OrderInventoryItem = {
   orderId: string
+  aluminumIngotPriceX100: number
   customerName: string
   customerAddress: string
   handlerName: string

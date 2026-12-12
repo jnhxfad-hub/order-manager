@@ -116,7 +116,7 @@ function formatDateTime(value: string) {
 }
 
 function formatMoneyX100(value: number) {
-  return formatPlainMoneyX100(value);
+  return value > 0 ? formatPlainMoneyX100(value) : "";
 }
 
 function formatPricingTaxIncluded(value: boolean) {

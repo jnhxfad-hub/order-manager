@@ -29,7 +29,10 @@ import type {
   CustomerInventoryMovementType,
 } from "@/features/inventory/types"
 import { formatAppDateTime } from "@/lib/datetime"
-import { formatCurrencyX100 } from "@/lib/money"
+import {
+  formatCurrencyX100,
+  formatOptionalCurrencyX100,
+} from "@/lib/money"
 import {
   getProcessingCategoryLabel,
   type ProcessingCategory,
@@ -342,7 +345,7 @@ export function CustomerInventoryView({
                   {batch.historicalOrderDate || "-"}
                 </TableCell>
                 <TableCell className="px-3 py-3 pr-7 text-right tabular-nums">
-                  {formatCurrencyX100(batch.aluminumIngotPriceX100)}
+                  {formatOptionalCurrencyX100(batch.aluminumIngotPriceX100, "")}
                 </TableCell>
                 <TableCell className="px-3 py-3 pl-7 text-muted-foreground">
                   {batch.pricingTaxIncluded ? "含税" : "不含税"}

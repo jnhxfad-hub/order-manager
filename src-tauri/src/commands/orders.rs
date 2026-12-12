@@ -366,7 +366,7 @@ fn map_create_order_error(message: String) -> CommandError {
         "选择的客户不存在" => "ORDER_CUSTOMER_NOT_FOUND",
         "客户名称不能为空" => "ORDER_CUSTOMER_NAME_REQUIRED",
         "经手人不能为空" => "ORDER_HANDLER_REQUIRED",
-        "铝锭价必须大于 0" => "ORDER_ALUMINUM_PRICE_INVALID",
+        "铝锭价不能小于 0" => "ORDER_ALUMINUM_PRICE_INVALID",
         "订单状态不正确" => "ORDER_STATUS_INVALID",
         "已下单订单需要下单日期" => "ORDER_ORDERED_DATE_REQUIRED",
         "下单日期格式不正确" => "ORDER_ORDERED_DATE_INVALID",
@@ -794,8 +794,8 @@ fn validate_order_payload(
         return Err("经手人不能为空".to_string());
     }
 
-    if aluminum_ingot_price_x100 <= 0 {
-        return Err("铝锭价必须大于 0".to_string());
+    if aluminum_ingot_price_x100 < 0 {
+        return Err("铝锭价不能小于 0".to_string());
     }
 
     for (label, value) in price_fields {
@@ -1882,7 +1882,7 @@ mod tests {
             ("选择的客户不存在", "ORDER_CUSTOMER_NOT_FOUND"),
             ("客户名称不能为空", "ORDER_CUSTOMER_NAME_REQUIRED"),
             ("经手人不能为空", "ORDER_HANDLER_REQUIRED"),
-            ("铝锭价必须大于 0", "ORDER_ALUMINUM_PRICE_INVALID"),
+            ("铝锭价不能小于 0", "ORDER_ALUMINUM_PRICE_INVALID"),
             ("喷涂加工费不能小于 0", "ORDER_PROCESSING_FEE_INVALID"),
             ("订单状态不正确", "ORDER_STATUS_INVALID"),
             ("已下单订单需要下单日期", "ORDER_ORDERED_DATE_REQUIRED"),

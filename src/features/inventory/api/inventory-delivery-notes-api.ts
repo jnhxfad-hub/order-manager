@@ -59,6 +59,13 @@ export async function createDeliveryNote(payload: CreateDeliveryNotePayload) {
       throw new Error("请选择订单")
     }
 
+    if (
+      !Number.isSafeInteger(payload.aluminumIngotPriceX100) ||
+      payload.aluminumIngotPriceX100 <= 0
+    ) {
+      throw new Error("请填写铝锭周均价")
+    }
+
     if (items.length === 0) {
       throw new Error("请至少选择一项出库明细")
     }
@@ -163,7 +170,7 @@ export async function createDeliveryNote(payload: CreateDeliveryNotePayload) {
       }
     })
     const deliveryNote: DeliveryNote = {
-      aluminumIngotPriceX100: order?.aluminumIngotPriceX100 ?? 2_000_000,
+      aluminumIngotPriceX100: payload.aluminumIngotPriceX100,
       billetProcessingFeeX100: pricing.processingFees.billet,
       billetWeightKgX100: payload.billetWeightKgX100,
       bridgeProcessingFeeX100: pricing.processingFees.bridge,

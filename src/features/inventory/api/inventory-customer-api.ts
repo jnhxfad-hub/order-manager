@@ -246,8 +246,8 @@ export async function createCustomerInventoryBatch(
         payload.historicalOrderDate
       )
 
-    if (payload.aluminumIngotPriceX100 <= 0) {
-      throw new Error("铝锭价必须大于 0")
+    if (payload.aluminumIngotPriceX100 < 0) {
+      throw new Error("铝锭价不能小于 0")
     }
 
     if (normalizedItems.length === 0) {
@@ -535,8 +535,8 @@ export async function updateCustomerInventoryBatch(
         payload.historicalOrderDate
       )
 
-    if (payload.aluminumIngotPriceX100 <= 0) {
-      throw new Error("铝锭价必须大于 0")
+    if (payload.aluminumIngotPriceX100 < 0) {
+      throw new Error("铝锭价不能小于 0")
     }
 
     if (normalizedItems.length === 0) {
@@ -640,6 +640,7 @@ export async function createCustomerInventoryDeliveryNote(
         ? payload.priceGroups
         : [
             {
+              aluminumIngotPriceX100: payload.aluminumIngotPriceX100,
               batchIds: payload.batchIds ?? (payload.batchId ? [payload.batchId] : []),
               billetWeightKgX100: payload.billetWeightKgX100,
               bridgeWeightKgX100: payload.bridgeWeightKgX100,
@@ -762,6 +763,14 @@ export async function createCustomerInventoryDeliveryNote(
           return []
         }
 
+        if (
+          !Number.isSafeInteger(priceGroup.aluminumIngotPriceX100) ||
+          priceGroup.aluminumIngotPriceX100 <= 0
+        ) {
+          throw new Error("请填写铝锭周均价")
+        }
+
+
         const priceGroupId = `${deliveryNoteId}-PG-${String(
           priceGroupIndex + 1
         ).padStart(3, "0")}`
@@ -869,7 +878,7 @@ export async function createCustomerInventoryDeliveryNote(
 
         return [
           {
-            aluminumIngotPriceX100: groupBatch.aluminumIngotPriceX100,
+            aluminumIngotPriceX100: priceGroup.aluminumIngotPriceX100,
             billetProcessingFeeX100: groupBatch.billetProcessingFeeX100,
             billetWeightKgX100: priceGroup.billetWeightKgX100,
             bridgeProcessingFeeX100: groupBatch.bridgeProcessingFeeX100,

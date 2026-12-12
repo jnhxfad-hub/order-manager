@@ -65,6 +65,7 @@ export type UpdateDeliveryNoteSpecialNotePayload = {
 
 export type CreateDeliveryNotePayload = {
   orderId: string
+  aluminumIngotPriceX100: number
   pricingTaxIncluded: boolean
   bridgeWeightKgX100: number
   powderWeightKgX100: number
@@ -146,6 +147,7 @@ export type ImportCustomerInventoryResult = {
 export type CreateCustomerInventoryDeliveryNotePayload = {
   batchId?: string
   batchIds?: string[]
+  aluminumIngotPriceX100: number
   handlerName: string
   bridgeWeightKgX100: number
   powderWeightKgX100: number
@@ -164,6 +166,7 @@ export type CreateCustomerInventoryDeliveryNotePayload = {
   }>
   priceGroups?: Array<{
     batchIds: string[]
+    aluminumIngotPriceX100: number
     bridgeWeightKgX100: number
     powderWeightKgX100: number
     billetWeightKgX100: number

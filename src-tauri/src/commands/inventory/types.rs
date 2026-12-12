@@ -57,6 +57,7 @@ pub struct InventoryMovement {
 #[serde(rename_all = "camelCase")]
 pub struct OrderInventoryItem {
     pub(crate) order_id: String,
+    pub(crate) aluminum_ingot_price_x100: i64,
     pub(crate) customer_name: String,
     pub(crate) customer_address: String,
     pub(crate) handler_name: String,
@@ -150,6 +151,8 @@ pub struct TransferOrderInventoryRemainderResult {
 #[serde(rename_all = "camelCase")]
 pub struct CreateDeliveryNotePayload {
     pub(crate) order_id: String,
+    #[serde(default)]
+    pub(crate) aluminum_ingot_price_x100: i64,
     pub(crate) pricing_tax_included: bool,
     pub(crate) bridge_weight_kg_x100: i64,
     pub(crate) powder_weight_kg_x100: i64,
@@ -461,6 +464,8 @@ pub struct CreateCustomerInventoryDeliveryNotePayload {
     pub(crate) batch_id: Option<String>,
     #[serde(default)]
     pub(crate) batch_ids: Vec<String>,
+    #[serde(default)]
+    pub(crate) aluminum_ingot_price_x100: i64,
     pub(crate) handler_name: String,
     pub(crate) bridge_weight_kg_x100: i64,
     pub(crate) powder_weight_kg_x100: i64,
@@ -492,6 +497,8 @@ pub struct CreateCustomerInventoryDeliveryNoteItemPayload {
 pub struct CreateCustomerInventoryDeliveryNotePriceGroupPayload {
     #[serde(default)]
     pub(crate) batch_ids: Vec<String>,
+    #[serde(default)]
+    pub(crate) aluminum_ingot_price_x100: i64,
     pub(crate) bridge_weight_kg_x100: i64,
     pub(crate) powder_weight_kg_x100: i64,
     pub(crate) billet_weight_kg_x100: i64,
@@ -504,6 +511,7 @@ pub struct CreateCustomerInventoryDeliveryNotePriceGroupPayload {
 
 pub(crate) struct CustomerInventoryDeliveryPriceGroupInput {
     pub(crate) batch_ids: Vec<String>,
+    pub(crate) aluminum_ingot_price_x100: i64,
     pub(crate) bridge_weight_kg_x100: i64,
     pub(crate) powder_weight_kg_x100: i64,
     pub(crate) billet_weight_kg_x100: i64,

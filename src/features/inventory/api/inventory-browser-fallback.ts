@@ -702,7 +702,6 @@ export function hasSameBrowserFallbackCustomerInventoryPricing(
   right: CustomerInventoryBatch
 ) {
   return (
-    left.aluminumIngotPriceX100 === right.aluminumIngotPriceX100 &&
     left.pricingTaxIncluded === right.pricingTaxIncluded &&
     left.bridgeProcessingFeeX100 === right.bridgeProcessingFeeX100 &&
     left.powderProcessingFeeX100 === right.powderProcessingFeeX100 &&
@@ -1080,6 +1079,7 @@ export function syncBrowserFallbackOrderInventoryFromStorage() {
           .map(
             (item) =>
               ({
+                aluminumIngotPriceX100: order.aluminumIngotPriceX100,
                 color: item.color,
                 customerAddress: order.customerAddress,
                 customerName: order.customerName,
@@ -1139,6 +1139,7 @@ if (typeof window !== "undefined") {
         .map(
           (item) =>
             ({
+              aluminumIngotPriceX100: order.aluminumIngotPriceX100,
               color: item.color,
               customerAddress: order.customerAddress,
               customerName: order.customerName,

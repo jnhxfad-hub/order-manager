@@ -156,6 +156,40 @@ export function DeliveryNoteCreateDialog({
 
             <div className="grid gap-3 md:grid-cols-4">
               <div className="grid gap-2">
+                <Label htmlFor="delivery-aluminum-ingot-price">
+                  铝锭周均价<span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  aria-invalid={Boolean(errors.aluminumIngotPrice)}
+                  data-delivery-note-field="aluminumIngotPrice"
+                  id="delivery-aluminum-ingot-price"
+                  inputMode="decimal"
+                  min={0}
+                  onChange={(event) =>
+                    onFormValueChange("aluminumIngotPrice", event.target.value)
+                  }
+                  onKeyDown={(event) =>
+                    onWeightKeyDown(
+                      event,
+                      visibleWeightFields[0]
+                        ? { kind: "field", field: visibleWeightFields[0].key }
+                        : rows[0]
+                          ? {
+                              kind: "row",
+                              detailKey: getInventoryDetailKey(rows[0]),
+                              field: "quantity",
+                            }
+                          : { kind: "field", field: "note" },
+                    )
+                  }
+                  placeholder={errors.aluminumIngotPrice ?? "请输入本周均价"}
+                  step="0.01"
+                  type="number"
+                  value={formValues.aluminumIngotPrice}
+                />
+                <FieldError message={errors.aluminumIngotPrice} />
+              </div>
+              <div className="grid gap-2">
                 <Label htmlFor="delivery-pricing-tax-included">计价方式</Label>
                 <Select
                   onValueChange={(value) =>

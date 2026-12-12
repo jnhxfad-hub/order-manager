@@ -5,7 +5,7 @@ import {
   formatThicknessMm,
   formatWeightPerMeterKg,
 } from "@/lib/measurement"
-import { formatCurrencyX100 } from "@/lib/money"
+import { formatOptionalCurrencyX100 } from "@/lib/money"
 import {
   getProcessingCategoryFromColor,
   getProcessingCategoryLabel,
@@ -123,7 +123,7 @@ export function PrintOrderView({
               <div>
                 <span>铝锭价</span>
                 <strong>
-                  {formatCurrencyX100(order.aluminumIngotPriceX100)}
+                  {formatOptionalCurrencyX100(order.aluminumIngotPriceX100, "")}
                 </strong>
               </div>
               <div>

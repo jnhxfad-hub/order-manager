@@ -193,8 +193,8 @@ pub(crate) fn create_customer_inventory_batch_in_transaction(
         validate_date(historical_order_date, "历史下单日期")?;
     }
 
-    if payload.aluminum_ingot_price_x100 <= 0 {
-        return Err("铝锭价必须大于 0".to_string());
+    if payload.aluminum_ingot_price_x100 < 0 {
+        return Err("铝锭价不能小于 0".to_string());
     }
 
     let processing_fees = ProcessingFeeSnapshot::new(
@@ -348,7 +348,7 @@ pub(crate) fn map_create_customer_inventory_batch_error(message: String) -> Comm
     let code = match message.as_str() {
         "请选择客户" => "CUSTOMER_INVENTORY_CUSTOMER_REQUIRED",
         "历史下单日期格式必须为 YYYY-MM-DD" => "CUSTOMER_INVENTORY_DATE_INVALID",
-        "铝锭价必须大于 0" => "CUSTOMER_INVENTORY_PRICE_INVALID",
+        "铝锭价不能小于 0" => "CUSTOMER_INVENTORY_PRICE_INVALID",
         "请至少添加一项客户库存" => "CUSTOMER_INVENTORY_ITEMS_REQUIRED",
         "客户不存在" => "CUSTOMER_INVENTORY_CUSTOMER_NOT_FOUND",
         "请选择商品" => "CUSTOMER_INVENTORY_PRODUCT_REQUIRED",
@@ -618,8 +618,8 @@ pub(crate) fn update_customer_inventory_batch_inner(
         validate_date(historical_order_date, "历史下单日期")?;
     }
 
-    if payload.aluminum_ingot_price_x100 <= 0 {
-        return Err("铝锭价必须大于 0".to_string());
+    if payload.aluminum_ingot_price_x100 < 0 {
+        return Err("铝锭价不能小于 0".to_string());
     }
 
     let processing_fees = ProcessingFeeSnapshot::new(
@@ -795,7 +795,7 @@ pub(crate) fn map_update_customer_inventory_batch_error(message: String) -> Comm
         "请选择客户库存批次" => "CUSTOMER_INVENTORY_BATCH_REQUIRED",
         "请选择客户" => "CUSTOMER_INVENTORY_CUSTOMER_REQUIRED",
         "历史下单日期格式必须为 YYYY-MM-DD" => "CUSTOMER_INVENTORY_DATE_INVALID",
-        "铝锭价必须大于 0" => "CUSTOMER_INVENTORY_PRICE_INVALID",
+        "铝锭价不能小于 0" => "CUSTOMER_INVENTORY_PRICE_INVALID",
         "请至少添加一项客户库存" => "CUSTOMER_INVENTORY_ITEMS_REQUIRED",
         "客户库存批次不存在" => "CUSTOMER_INVENTORY_BATCH_NOT_FOUND",
         "该客户库存批次已出库，不能修改" => "CUSTOMER_INVENTORY_LOCKED",
@@ -910,6 +910,10 @@ pub(crate) fn create_customer_inventory_delivery_note_inner(
             continue;
         }
 
+        if price_group.aluminum_ingot_price_x100 <= 0 {
+            return Err("请填写铝锭周均价".to_string());
+        }
+
         let stock_items = price_group
             .items
             .iter()
@@ -986,7 +990,7 @@ pub(crate) fn create_customer_inventory_delivery_note_inner(
                 "计价方案".to_string()
             },
             batch_ids: group_batch_ids,
-            aluminum_ingot_price_x100: group_batch.aluminum_ingot_price_x100,
+            aluminum_ingot_price_x100: price_group.aluminum_ingot_price_x100,
             pricing_tax_included: group_batch.pricing_tax_included,
             bridge_processing_fee_x100: group_batch.bridge_processing_fee_x100,
             powder_processing_fee_x100: group_batch.powder_processing_fee_x100,
@@ -1296,6 +1300,7 @@ pub(crate) fn map_create_customer_inventory_delivery_note_error(message: String)
             "收费金额不能小于 0" => "DELIVERY_EXTRA_CHARGE_AMOUNT_INVALID",
             "收费金额必须大于 0" => "DELIVERY_EXTRA_CHARGE_AMOUNT_REQUIRED",
             "请至少录入一项出库数量" => "CUSTOMER_DELIVERY_QUANTITY_REQUIRED",
+            "请填写铝锭周均价" => "CUSTOMER_DELIVERY_ALUMINUM_PRICE_REQUIRED",
             "出库商品不能为空" => "CUSTOMER_DELIVERY_PRODUCT_REQUIRED",
             "客户库存商品不存在" => "CUSTOMER_DELIVERY_ITEM_NOT_FOUND",
             "历史库存出库单不存在" => "CUSTOMER_DELIVERY_NOT_FOUND",
@@ -1366,6 +1371,7 @@ pub(crate) fn normalized_customer_inventory_delivery_price_group_inputs(
 
                         batch_ids
                     }),
+                aluminum_ingot_price_x100: price_group.aluminum_ingot_price_x100,
                 bridge_weight_kg_x100: price_group.bridge_weight_kg_x100,
                 powder_weight_kg_x100: price_group.powder_weight_kg_x100,
                 billet_weight_kg_x100: price_group.billet_weight_kg_x100,
@@ -1380,6 +1386,7 @@ pub(crate) fn normalized_customer_inventory_delivery_price_group_inputs(
 
     vec![CustomerInventoryDeliveryPriceGroupInput {
         batch_ids: normalized_customer_inventory_delivery_batch_ids(payload),
+        aluminum_ingot_price_x100: payload.aluminum_ingot_price_x100,
         bridge_weight_kg_x100: payload.bridge_weight_kg_x100,
         powder_weight_kg_x100: payload.powder_weight_kg_x100,
         billet_weight_kg_x100: payload.billet_weight_kg_x100,
@@ -1430,8 +1437,7 @@ pub(crate) fn validate_customer_inventory_delivery_price_group(
     stock_items: &[CustomerInventoryStockForDelivery],
 ) -> Result<(), String> {
     for batch in batches.iter() {
-        if batch.aluminum_ingot_price_x100 != first_batch.aluminum_ingot_price_x100
-            || batch.pricing_tax_included != first_batch.pricing_tax_included
+        if batch.pricing_tax_included != first_batch.pricing_tax_included
             || batch.bridge_processing_fee_x100 != first_batch.bridge_processing_fee_x100
             || batch.powder_processing_fee_x100 != first_batch.powder_processing_fee_x100
             || batch.billet_processing_fee_x100 != first_batch.billet_processing_fee_x100
@@ -1444,8 +1450,7 @@ pub(crate) fn validate_customer_inventory_delivery_price_group(
     }
 
     for stock in stock_items.iter() {
-        if stock.aluminum_ingot_price_x100 != first_batch.aluminum_ingot_price_x100
-            || stock.pricing_tax_included != first_batch.pricing_tax_included
+        if stock.pricing_tax_included != first_batch.pricing_tax_included
             || stock.bridge_processing_fee_x100 != first_batch.bridge_processing_fee_x100
             || stock.powder_processing_fee_x100 != first_batch.powder_processing_fee_x100
             || stock.billet_processing_fee_x100 != first_batch.billet_processing_fee_x100

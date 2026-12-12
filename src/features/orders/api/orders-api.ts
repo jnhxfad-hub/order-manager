@@ -313,8 +313,8 @@ function normalizeBrowserFallbackOrderPayload(
     throw new Error("经手人不能为空")
   }
 
-  if (payload.aluminumIngotPriceX100 <= 0) {
-    throw new Error("铝锭价必须大于 0")
+  if (payload.aluminumIngotPriceX100 < 0) {
+    throw new Error("铝锭价不能小于 0")
   }
 
   for (const { key, label } of [

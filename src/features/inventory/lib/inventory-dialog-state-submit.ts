@@ -46,6 +46,7 @@ export function collectDeliveryNoteSubmitState({
   values: DeliveryNoteFormValues
 }): DeliveryNoteSubmitState {
   const errors: DeliveryNoteFormErrors = {}
+  const aluminumIngotPriceX100 = parseMoneyToX100(values.aluminumIngotPrice ?? "")
   const bridgeWeightKgX100 = parseWeightKgToX100(values.bridgeWeightKg)
   const powderWeightKgX100 = parseWeightKgToX100(values.powderWeightKg)
   const billetWeightKgX100 = parseWeightKgToX100(values.billetWeightKg)
@@ -54,6 +55,10 @@ export function collectDeliveryNoteSubmitState({
     values.electrophoresisWeightKg,
   )
   const extraCharge = parseDeliveryExtraCharges(values)
+
+  if (aluminumIngotPriceX100 === null || aluminumIngotPriceX100 <= 0) {
+    errors.aluminumIngotPrice = "请填写铝锭周均价"
+  }
 
   if (bridgeWeightKgX100 === null) {
     errors.bridgeWeightKg = "断桥重量不能小于 0"
@@ -166,13 +171,18 @@ export function collectDeliveryNoteSubmitState({
     errors.form = "请至少录入一项出库数量"
   }
 
-  if (Object.keys(errors).length > 0 || extraCharge.amountX100 === null) {
+  if (
+    Object.keys(errors).length > 0 ||
+    extraCharge.amountX100 === null ||
+    aluminumIngotPriceX100 === null
+  ) {
     return { errors, payload: null }
   }
 
   return {
     errors,
     payload: {
+      aluminumIngotPriceX100,
       billetWeightKgX100: billetWeightKgX100 ?? 0,
       bridgeWeightKgX100: bridgeWeightKgX100 ?? 0,
       electrophoresisWeightKgX100: electrophoresisWeightKgX100 ?? 0,
@@ -199,6 +209,10 @@ export function getFirstInvalidDeliveryNoteFocusTarget({
   rows: DeliveryNoteFormRow[]
   values: DeliveryNoteFormValues
 }): DeliveryNoteFocusTarget | null {
+  if (errors.aluminumIngotPrice) {
+    return { kind: "field", field: "aluminumIngotPrice" }
+  }
+
   if (errors.bridgeWeightKg) {
     return { kind: "field", field: "bridgeWeightKg" }
   }
@@ -400,6 +414,11 @@ export function collectCustomerInventoryDeliverySubmitState({
       values.electrophoresisWeightKg,
     )
     const extraCharge = parseDeliveryExtraCharge(values)
+    const aluminumIngotPriceX100 = parseMoneyToX100(values.aluminumIngotPrice ?? "")
+
+    if (aluminumIngotPriceX100 === null || aluminumIngotPriceX100 <= 0) {
+      errors[`${errorPrefix}aluminumIngotPrice`] = "请填写铝锭周均价"
+    }
 
     if (
       requiredWeights.bridge &&
@@ -447,13 +466,15 @@ export function collectCustomerInventoryDeliverySubmitState({
       billetWeightKgX100 === null ||
       oxidationWeightKgX100 === null ||
       electrophoresisWeightKgX100 === null ||
-      extraCharge.amountX100 === null
+      extraCharge.amountX100 === null ||
+      aluminumIngotPriceX100 === null
     ) {
       return []
     }
 
     return [
       {
+        aluminumIngotPriceX100,
         batchIds: priceGroup.batchIds,
         billetWeightKgX100,
         bridgeWeightKgX100,
@@ -484,6 +505,7 @@ export function collectCustomerInventoryDeliverySubmitState({
     errors,
     payloads: [
       {
+        aluminumIngotPriceX100: firstPriceGroup.aluminumIngotPriceX100,
         batchId: batchIds[0],
         batchIds,
         billetWeightKgX100: firstPriceGroup.billetWeightKgX100,
@@ -578,7 +600,11 @@ export function collectCustomerInventoryBatchSubmitState({
     errors.historicalOrderDate = historicalOrderDate.error
   }
 
-  if (aluminumIngotPriceX100 !== null && aluminumIngotPriceX100 <= 0) {
+  if (
+    aluminumIngotPriceX100 !== null &&
+    values.aluminumIngotPrice.trim() &&
+    aluminumIngotPriceX100 <= 0
+  ) {
     errors.aluminumIngotPrice = "铝锭价必须大于 0"
   }
 

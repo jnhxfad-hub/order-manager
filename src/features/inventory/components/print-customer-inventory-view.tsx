@@ -10,7 +10,10 @@ import {
 } from "@/features/inventory/lib/customer-inventory-print"
 import type { CustomerInventoryPrintSnapshot } from "@/features/inventory/types"
 import { formatAppDateTime } from "@/lib/datetime"
-import { formatCurrencyX100 } from "@/lib/money"
+import {
+  formatCurrencyX100,
+  formatOptionalCurrencyX100,
+} from "@/lib/money"
 import {
   getProcessingCategoryQuantityItems,
   processingCategories,
@@ -315,7 +318,7 @@ function CustomerInventoryPrintPriceSummary({
   return (
     <div className="print-customer-inventory__price-meta">
       <span>
-        铝锭价<strong>{formatCurrencyX100(batch.aluminumIngotPriceX100)}</strong>
+        铝锭价<strong>{formatOptionalCurrencyX100(batch.aluminumIngotPriceX100, "")}</strong>
       </span>
       <span>
         计价方式<strong>{batch.pricingTaxIncluded ? "含税" : "不含税"}</strong>

@@ -225,13 +225,13 @@ export function formatOrderDateTime(value: string) {
 }
 
 export function isAluminumIngotPriceValid(value: string) {
+  if (!value.trim()) {
+    return true
+  }
+
   const aluminumIngotPriceX100 = parseMoneyToX100(value)
 
-  return (
-    Boolean(value.trim()) &&
-    aluminumIngotPriceX100 !== null &&
-    aluminumIngotPriceX100 > 0
-  )
+  return aluminumIngotPriceX100 !== null && aluminumIngotPriceX100 > 0
 }
 
 export function getProcessingFeeSnapshotFrom(
@@ -367,15 +367,11 @@ export function buildOrderPayload(
 
   const aluminumIngotPriceX100 = parseMoneyToX100(values.aluminumIngotPrice)
 
-  if (!values.aluminumIngotPrice.trim()) {
-    return "铝锭价不能为空"
-  }
-
   if (aluminumIngotPriceX100 === null) {
     return "铝锭价只能输入非负金额，最多两位小数"
   }
 
-  if (aluminumIngotPriceX100 <= 0) {
+  if (values.aluminumIngotPrice.trim() && aluminumIngotPriceX100 <= 0) {
     return "铝锭价必须大于 0"
   }
 

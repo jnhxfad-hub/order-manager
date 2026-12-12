@@ -38,6 +38,7 @@ import type {
 } from "./inventory-dialog-state-types"
 
 export const defaultDeliveryNoteFormValues: DeliveryNoteFormValues = {
+  aluminumIngotPrice: "",
   extraCharges: [{ name: "", amount: "" }],
   billetWeightKg: "",
   bridgeWeightKg: "",

@@ -434,7 +434,8 @@ pub(crate) fn query_order_inventory_items(
               COALESCE(inventory_stocks.quantity, 0) AS public_quantity,
               orders.ordered_date,
               COALESCE(orders.note, '') AS order_note,
-              COALESCE(GROUP_CONCAT(NULLIF(TRIM(order_items.note), ''), '；'), '') AS note
+              COALESCE(GROUP_CONCAT(NULLIF(TRIM(order_items.note), ''), '；'), '') AS note,
+              orders.aluminum_ingot_price_x100
             FROM orders
             INNER JOIN order_items ON order_items.order_id = orders.id
             LEFT JOIN order_inventory_stocks
@@ -490,6 +491,7 @@ pub(crate) fn query_order_inventory_items(
                 ordered_date: row.get(18)?,
                 order_note: row.get(19)?,
                 note: row.get(20)?,
+                aluminum_ingot_price_x100: row.get(21)?,
             })
         })
         .map_err(|err| format!("failed to query order inventory: {err}"))?;
@@ -2755,8 +2757,10 @@ pub(crate) fn parse_customer_inventory_import_rows(
         {
             row_errors.push("历史下单日期格式必须为 YYYY-MM-DD".to_string());
         }
-        if aluminum_ingot_price_x100.is_none_or(|value| value <= 0) {
-            row_errors.push("铝锭价必须为大于 0 的金额".to_string());
+        if aluminum_ingot_price_x100.is_none()
+            || aluminum_ingot_price_x100.is_some_and(|value| value < 0)
+        {
+            row_errors.push("铝锭价必须为非负金额".to_string());
         }
         if pricing_tax_included.is_none() {
             row_errors.push("计价方式必须为含税或不含税".to_string());

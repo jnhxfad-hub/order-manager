@@ -1735,8 +1735,8 @@ assert.deepEqual(
     customerInventoryDeliveryFocusContext,
   ),
   {
-    field: "powderWeightKg",
-    kind: "price-group-weight",
+    field: "aluminumIngotPrice",
+    kind: "price-group-field",
     priceGroupKey: "price-a",
   },
 );
@@ -1748,7 +1748,7 @@ assert.deepEqual(
       priceGroups: customerInventoryDeliveryPriceGroups.slice(0, 1),
     },
   ),
-  { field: "extraChargeName", kind: "field" },
+  { field: "aluminumIngotPrice", kind: "field" },
 );
 assert.deepEqual(
   getNextCustomerInventoryDeliveryFocusTarget(
@@ -1814,8 +1814,8 @@ assert.deepEqual(
     customerInventoryDeliveryFocusContext,
   ),
   {
-    field: "oxidationWeightKg",
-    kind: "price-group-weight",
+    field: "aluminumIngotPrice",
+    kind: "price-group-field",
     priceGroupKey: "price-b",
   },
 );
@@ -1991,6 +1991,7 @@ assert.deepEqual(
   ],
 );
 const customerInventoryDeliveryFormBase = {
+  aluminumIngotPrice: "20000",
   extraCharges: [{ name: "", amount: "" }],
   billetWeightKg: "",
   bridgeWeightKg: "",
@@ -2032,6 +2033,7 @@ assert.deepEqual(
     errors: {},
     payloads: [
       {
+        aluminumIngotPriceX100: 2000000,
         batchId: "KH-20260623001",
         batchIds: ["KH-20260623001", "KH-20260624001"],
         billetWeightKgX100: 0,
@@ -2059,6 +2061,7 @@ assert.deepEqual(
         powderWeightKgX100: 1250,
         priceGroups: [
           {
+            aluminumIngotPriceX100: 2000000,
             batchIds: ["KH-20260623001"],
             billetWeightKgX100: 0,
             bridgeWeightKgX100: 0,
@@ -2077,6 +2080,7 @@ assert.deepEqual(
             powderWeightKgX100: 1250,
           },
           {
+            aluminumIngotPriceX100: 2000000,
             batchIds: ["KH-20260624001"],
             billetWeightKgX100: 0,
             bridgeWeightKgX100: 0,
@@ -3764,6 +3768,7 @@ assert.deepEqual(
 );
 
 const dialogGroup = {
+  aluminumIngotPriceX100: 2000000,
   customerAddress: "验收地址",
   customerName: "验收客户",
   deliveryNoteId: null,
@@ -4758,6 +4763,7 @@ assert.deepEqual(
   {
     errors: {},
     payload: {
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -4803,6 +4809,7 @@ assert.deepEqual(
   {
     errors: {},
     payload: {
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -5025,7 +5032,7 @@ assert.equal(
   getCustomerInventoryBatchPriceGroupKey(
     customerInventoryDeliveryDialogBatchA,
   ),
-  "2000000:1:12000:10000:8000:0:0",
+  "1:12000:10000:8000:0:0",
 );
 assert.deepEqual(
   groupCustomerInventoryBatchesByPrice([
@@ -5042,7 +5049,7 @@ assert.deepEqual(
   createEmptyCustomerInventoryDeliveryDialogValues(),
   {
     errorMessage: null,
-    formValues: customerInventoryDeliveryFormBase,
+    formValues: { ...customerInventoryDeliveryFormBase, aluminumIngotPrice: "" },
     priceGroupFormValues: {},
     priceGroups: [],
     rows: [],
@@ -5052,7 +5059,7 @@ assert.deepEqual(
 );
 assert.deepEqual(createEmptyCustomerInventoryDeliveryDialogApplyState(), {
   errors: {},
-  formValues: customerInventoryDeliveryFormBase,
+  formValues: { ...customerInventoryDeliveryFormBase, aluminumIngotPrice: "" },
   priceGroupFormValues: {},
   rows: [],
   selectedBatch: null,
@@ -5094,8 +5101,8 @@ assert.deepEqual(
 assert.deepEqual(
   Object.keys(customerInventoryDeliveryDialogValues.priceGroupFormValues),
   [
-    "2000000:1:12000:10000:8000:0:0",
-    "2000000:1:12000:0:8000:9000:0",
+    "1:12000:10000:8000:0:0",
+    "1:12000:0:8000:9000:0",
   ],
 );
 assert.deepEqual(
@@ -5222,6 +5229,7 @@ assert.deepEqual(
   ]),
   {
     "price-a": {
+      aluminumIngotPrice: "",
       billetWeightKg: "",
       bridgeWeightKg: "",
       electrophoresisWeightKg: "",
@@ -5236,6 +5244,7 @@ assert.deepEqual(
       specialNote: "",
     },
     "price-b": {
+      aluminumIngotPrice: "",
       billetWeightKg: "",
       bridgeWeightKg: "",
       electrophoresisWeightKg: "",

@@ -1,5 +1,5 @@
 import type { CustomerInventoryBatch } from "@/features/inventory/types"
-import { formatPlainMoneyX100 } from "@/lib/money"
+import { formatMoneyInput, formatPlainMoneyX100 } from "@/lib/money"
 
 export const customerInventoryImportHeaders = [
   "导入批次标识",
@@ -39,7 +39,7 @@ export function createCustomerInventoryExportCsvRows(
           batch.customerName,
           batch.historicalOrderDate ?? "",
           batch.historicalOrderRef,
-          formatPlainMoneyX100(batch.aluminumIngotPriceX100),
+          formatMoneyInput(batch.aluminumIngotPriceX100),
           batch.pricingTaxIncluded ? "含税" : "不含税",
           formatPlainMoneyX100(batch.bridgeProcessingFeeX100),
           formatPlainMoneyX100(batch.powderProcessingFeeX100),

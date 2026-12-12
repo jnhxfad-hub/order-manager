@@ -80,6 +80,7 @@ export type DeliveryNoteWeightKey =
 
 export type DeliveryNoteFieldKey =
   | DeliveryNoteWeightKey
+  | "aluminumIngotPrice"
   | "extraChargeAmount"
   | "extraChargeName"
   | `extraChargeName-${number}`
@@ -162,6 +163,7 @@ export type OrderInventoryFilter =
 
 export type OrderInventoryGroup = {
   orderId: string
+  aluminumIngotPriceX100: number
   customerName: string
   customerAddress: string
   handlerName: string
@@ -412,7 +414,6 @@ export function buildCustomerInventoryDeliveryPriceGroups(
 export function getCustomerInventoryBatchPriceGroupKey(
   batch: Pick<
     CustomerInventoryBatch,
-    | "aluminumIngotPriceX100"
     | "pricingTaxIncluded"
     | "bridgeProcessingFeeX100"
     | "powderProcessingFeeX100"
@@ -422,7 +423,6 @@ export function getCustomerInventoryBatchPriceGroupKey(
   >,
 ) {
   return [
-    batch.aluminumIngotPriceX100,
     batch.pricingTaxIncluded ? 1 : 0,
     batch.bridgeProcessingFeeX100,
     batch.powderProcessingFeeX100,
@@ -1036,6 +1036,7 @@ export function buildOrderInventoryGroups(orderItems: OrderInventoryItem[]) {
     const group =
       groups.get(item.orderId) ??
       ({
+        aluminumIngotPriceX100: item.aluminumIngotPriceX100,
         customerAddress: item.customerAddress,
         customerName: item.customerName,
         deliveryNoteId: item.deliveryNoteId,

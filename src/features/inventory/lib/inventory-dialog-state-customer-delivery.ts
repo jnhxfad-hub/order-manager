@@ -12,6 +12,7 @@ import type {
   CustomerInventoryBatch,
   DeliveryNote,
 } from "@/features/inventory/types"
+import { formatMoneyInput } from "@/lib/money"
 import type { ProcessingCategory } from "@/lib/processing-fees"
 import { clearDeliveryNoteFormError } from "./inventory-dialog-state-delivery-note"
 import { defaultDeliveryNoteFormValues } from "./inventory-dialog-state-forms"
@@ -282,19 +283,8 @@ function getCustomerInventoryDeliveryPriceGroupStartTarget({
     return getFirstCustomerInventoryDeliveryRowOrNoteTarget(rows)
   }
 
-  const firstField =
-    getRequiredCustomerInventoryDeliveryPriceGroupWeightFields(priceGroup)[0]
-
-  if (firstField) {
-    return {
-      field: firstField.key,
-      kind: "price-group-weight",
-      priceGroupKey: priceGroup.key,
-    }
-  }
-
   return {
-    field: "extraChargeName",
+    field: "aluminumIngotPrice",
     kind: "price-group-field",
     priceGroupKey: priceGroup.key,
   }
@@ -332,9 +322,41 @@ export function getNextCustomerInventoryDeliveryFocusTarget(
     }
 
     return {
+      field: "aluminumIngotPrice",
+      kind: "field",
+    }
+  }
+
+  if (request.kind === "aluminum-price") {
+    return {
       field: "extraChargeName",
       kind: "field",
     }
+  }
+
+  if (request.kind === "price-group-aluminum-price") {
+    const priceGroup = context.priceGroups[request.priceGroupIndex]
+    const firstField = priceGroup
+      ? getRequiredCustomerInventoryDeliveryPriceGroupWeightFields(priceGroup)[0]
+      : undefined
+
+    if (priceGroup && firstField) {
+      return {
+        field: firstField.key,
+        kind: "price-group-weight",
+        priceGroupKey: priceGroup.key,
+      }
+    }
+
+    if (priceGroup) {
+      return {
+        field: "extraChargeName",
+        kind: "price-group-field",
+        priceGroupKey: priceGroup.key,
+      }
+    }
+
+    return getFirstCustomerInventoryDeliveryRowOrNoteTarget(context.rows)
   }
 
   if (request.kind === "extra-charge") {
@@ -466,6 +488,14 @@ export function getFirstInvalidCustomerInventoryDeliveryFocusTarget({
 
   if (hasMultiplePriceGroups) {
     for (const priceGroup of priceGroups) {
+      if (errors[`${priceGroup.key}-aluminumIngotPrice`]) {
+        return {
+          field: "aluminumIngotPrice",
+          kind: "price-group-field",
+          priceGroupKey: priceGroup.key,
+        }
+      }
+
       for (const field of getRequiredCustomerInventoryDeliveryPriceGroupWeightFields(
         priceGroup,
       )) {
@@ -495,6 +525,10 @@ export function getFirstInvalidCustomerInventoryDeliveryFocusTarget({
       }
     }
   } else {
+    if (errors.aluminumIngotPrice) {
+      return { field: "aluminumIngotPrice", kind: "field" }
+    }
+
     for (const field of deliveryWeightFields) {
       if (errors[field.key]) {
         return { field: field.key, kind: "field" }
@@ -672,11 +706,17 @@ export function createCustomerInventoryDeliveryDialogValues(
 
   return {
     errorMessage: null,
-    formValues: { ...defaultValues },
+    formValues: {
+      ...defaultValues,
+      aluminumIngotPrice: formatMoneyInput(
+        dialogState.firstBatch.aluminumIngotPriceX100,
+      ),
+    },
     priceGroupFormValues:
       createCustomerInventoryDeliveryPriceGroupFormValues(
         priceGroupSources,
         defaultValues,
+        dialogState.batches,
       ),
     priceGroups: buildCustomerInventoryDeliveryPriceGroups(
       dialogState.batches,
@@ -692,8 +732,23 @@ export function createCustomerInventoryDeliveryDialogValues(
 export function createCustomerInventoryDeliveryPriceGroupFormValues(
   priceGroups: CustomerInventoryDeliveryPriceGroupSource[],
   defaultValues: DeliveryNoteFormValues = defaultDeliveryNoteFormValues,
+  batches: CustomerInventoryBatch[] = [],
 ) {
   return Object.fromEntries(
-    priceGroups.map((group) => [group.key, { ...defaultValues }]),
+    priceGroups.map((group) => {
+      const firstBatch = batches.find((batch) =>
+        group.batchIds.includes(batch.id),
+      )
+
+      return [
+        group.key,
+        {
+          ...defaultValues,
+          aluminumIngotPrice: formatMoneyInput(
+            firstBatch?.aluminumIngotPriceX100 ?? 0,
+          ),
+        },
+      ]
+    }),
   )
 }

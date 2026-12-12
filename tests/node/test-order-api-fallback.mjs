@@ -226,8 +226,8 @@ await assert.rejects(
   /经手人不能为空/,
 );
 await assert.rejects(
-  () => createOrder(orderPayload({ aluminumIngotPriceX100: 0 })),
-  /铝锭价必须大于 0/,
+  () => createOrder(orderPayload({ aluminumIngotPriceX100: -1 })),
+  /铝锭价不能小于 0/,
 );
 await assert.rejects(
   () => {

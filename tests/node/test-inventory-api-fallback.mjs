@@ -315,6 +315,7 @@ const initialInventory = await listInventory({});
 assert.equal(initialInventory.items.length, 0);
 assert.equal(initialInventory.orderItems.length, 1);
 assert.deepEqual(initialInventory.orderItems[0], {
+  aluminumIngotPriceX100: 2000000,
   color: "灰色",
   customerAddress: "测试地址",
   customerName: "测试客户",
@@ -909,6 +910,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -925,6 +927,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -949,6 +952,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -965,6 +969,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1016,6 +1021,7 @@ window.localStorage.setItem(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 500,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1040,6 +1046,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1064,6 +1071,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1088,6 +1096,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1112,6 +1121,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 500,
       electrophoresisWeightKgX100: 500,
@@ -1136,6 +1146,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1160,6 +1171,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1184,6 +1196,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1208,6 +1221,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1232,6 +1246,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1256,6 +1271,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1280,6 +1296,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1304,6 +1321,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1384,6 +1402,7 @@ window.localStorage.setItem(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1433,6 +1452,7 @@ window.localStorage.setItem(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1457,6 +1477,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1534,6 +1555,7 @@ window.localStorage.setItem(
 );
 
 const deliveryNote = await createDeliveryNote({
+  aluminumIngotPriceX100: 2000000,
   billetWeightKgX100: 0,
   bridgeWeightKgX100: 0,
   electrophoresisWeightKgX100: 0,
@@ -1652,6 +1674,7 @@ window.localStorage.setItem(
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1809,6 +1832,7 @@ assert.equal(
 );
 
 const secondDeliveryNote = await createDeliveryNote({
+  aluminumIngotPriceX100: 2000000,
   billetWeightKgX100: 0,
   bridgeWeightKgX100: 0,
   electrophoresisWeightKgX100: 0,
@@ -1863,6 +1887,7 @@ assert.equal(orderAfterPublicRemainder.inventoryCloseDestination, "public");
 await assert.rejects(
   () =>
     createDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -1914,7 +1939,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryBatch({
-      aluminumIngotPriceX100: 0,
+      aluminumIngotPriceX100: -1,
       billetProcessingFeeX100: 0,
       bridgeProcessingFeeX100: 0,
       customerId: "history-customer",
@@ -1935,7 +1960,7 @@ await assert.rejects(
       powderProcessingFeeX100: 100,
       pricingTaxIncluded: true,
     }),
-  /铝锭价必须大于 0/,
+  /铝锭价不能小于 0/,
 );
 await assert.rejects(
   () =>
@@ -2308,7 +2333,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     updateCustomerInventoryBatch({
-      aluminumIngotPriceX100: 0,
+      aluminumIngotPriceX100: -1,
       batchId: "KH-20260620001",
       billetProcessingFeeX100: 0,
       bridgeProcessingFeeX100: 0,
@@ -2328,7 +2353,7 @@ await assert.rejects(
       powderProcessingFeeX100: 120,
       pricingTaxIncluded: true,
     }),
-  /铝锭价必须大于 0/,
+  /铝锭价不能小于 0/,
 );
 await assert.rejects(
   () =>
@@ -2465,6 +2490,7 @@ window.localStorage.setItem(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "missing-batch",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2488,6 +2514,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "KH-20260620001",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2520,6 +2547,7 @@ assert.equal(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: " ",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2543,6 +2571,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "KH-20260620001",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2566,6 +2595,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "KH-20260620001",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2583,6 +2613,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "KH-20260620001",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2606,6 +2637,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "KH-20260620001",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2629,6 +2661,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "KH-20260620001",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2652,6 +2685,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "KH-20260620001",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2666,6 +2700,7 @@ await assert.rejects(
       priceGroups: [
         {
           batchIds: [" ", "KH-20260620001", "KH-20260620001"],
+          aluminumIngotPriceX100: 2000000,
           billetWeightKgX100: 0,
           bridgeWeightKgX100: 0,
           electrophoresisWeightKgX100: 0,
@@ -2688,6 +2723,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "KH-20260620001",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2711,6 +2747,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "KH-20260620001",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2734,6 +2771,7 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: "KH-20260620001",
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -2756,6 +2794,7 @@ await assert.rejects(
 );
 
 const customerDeliveryNote = await createCustomerInventoryDeliveryNote({
+  aluminumIngotPriceX100: 2000000,
   batchId: "KH-20260620001",
   billetWeightKgX100: 0,
   bridgeWeightKgX100: 0,
@@ -2977,7 +3016,9 @@ const mergedBatchB = await getCustomerInventoryBatch("KH-20260622001");
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchIds: [mergedBatchA.id, mergedBatchB.id],
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -2991,6 +3032,7 @@ await assert.rejects(
       priceGroups: [
         {
           batchIds: [mergedBatchA.id, mergedBatchB.id],
+          aluminumIngotPriceX100: 2000000,
           billetWeightKgX100: 0,
           bridgeWeightKgX100: 0,
           electrophoresisWeightKgX100: 0,
@@ -3009,6 +3051,7 @@ await assert.rejects(
         },
         {
           batchIds: [mergedBatchA.id],
+          aluminumIngotPriceX100: 2000000,
           billetWeightKgX100: 0,
           bridgeWeightKgX100: 0,
           electrophoresisWeightKgX100: 0,
@@ -3032,7 +3075,9 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchIds: [mergedBatchA.id],
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -3046,6 +3091,7 @@ await assert.rejects(
       priceGroups: [
         {
           batchIds: [mergedBatchA.id],
+          aluminumIngotPriceX100: 2000000,
           billetWeightKgX100: 0,
           bridgeWeightKgX100: 0,
           electrophoresisWeightKgX100: 0,
@@ -3064,6 +3110,7 @@ await assert.rejects(
         },
         {
           batchIds: [mergedBatchA.id],
+          aluminumIngotPriceX100: 2000000,
           billetWeightKgX100: 0,
           bridgeWeightKgX100: 0,
           electrophoresisWeightKgX100: 0,
@@ -3101,6 +3148,7 @@ assert.equal(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: mergedBatchA.id,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -3125,7 +3173,9 @@ await assert.rejects(
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchIds: [mergedBatchA.id, mergedBatchB.id],
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -3152,6 +3202,7 @@ await assert.rejects(
       priceGroups: [
         {
           batchIds: [mergedBatchA.id, mergedBatchB.id],
+          aluminumIngotPriceX100: 2000000,
           billetWeightKgX100: 0,
           bridgeWeightKgX100: 0,
           electrophoresisWeightKgX100: 0,
@@ -3204,6 +3255,7 @@ const missingGroupLabelBatch = await getCustomerInventoryBatch("KH-20260623001")
 await assert.rejects(
   () =>
     createCustomerInventoryDeliveryNote({
+      aluminumIngotPriceX100: 2000000,
       batchId: missingGroupLabelBatch.id,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
@@ -3226,6 +3278,7 @@ await assert.rejects(
   /历史库存商品 出库分组不能为空/,
 );
 const mergedCustomerDeliveryNote = await createCustomerInventoryDeliveryNote({
+  aluminumIngotPriceX100: 2000000,
   batchIds: [mergedBatchA.id, mergedBatchB.id],
   billetWeightKgX100: 0,
   bridgeWeightKgX100: 0,
@@ -3253,6 +3306,7 @@ const mergedCustomerDeliveryNote = await createCustomerInventoryDeliveryNote({
   priceGroups: [
     {
       batchIds: [mergedBatchA.id],
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -3271,6 +3325,7 @@ const mergedCustomerDeliveryNote = await createCustomerInventoryDeliveryNote({
     },
     {
       batchIds: [mergedBatchB.id],
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -3320,6 +3375,7 @@ assert.equal(
   2,
 );
 const repeatedStockDeliveryNote = await createCustomerInventoryDeliveryNote({
+  aluminumIngotPriceX100: 2000000,
   batchIds: [mergedBatchA.id],
   billetWeightKgX100: 0,
   bridgeWeightKgX100: 0,
@@ -3334,6 +3390,7 @@ const repeatedStockDeliveryNote = await createCustomerInventoryDeliveryNote({
   priceGroups: [
     {
       batchIds: [mergedBatchA.id],
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -3352,6 +3409,7 @@ const repeatedStockDeliveryNote = await createCustomerInventoryDeliveryNote({
     },
     {
       batchIds: [mergedBatchA.id],
+      aluminumIngotPriceX100: 2000000,
       billetWeightKgX100: 0,
       bridgeWeightKgX100: 0,
       electrophoresisWeightKgX100: 0,
@@ -3548,6 +3606,7 @@ window.localStorage.setItem(
   JSON.stringify({}),
 );
 const gapCustomerDeliveryNote = await createCustomerInventoryDeliveryNote({
+  aluminumIngotPriceX100: 2000000,
   batchId: "KH-20260620001",
   billetWeightKgX100: 0,
   bridgeWeightKgX100: 0,
@@ -3672,6 +3731,7 @@ window.localStorage.setItem(
   }),
 );
 const mergedGapCustomerDeliveryNote = await createCustomerInventoryDeliveryNote({
+  aluminumIngotPriceX100: 2000000,
   batchIds: ["KH-20260620001", "KH-20260620002"],
   billetWeightKgX100: 0,
   bridgeWeightKgX100: 0,
@@ -3902,6 +3962,7 @@ window.localStorage.setItem(
   ]),
 );
 const customerRemainderFirstDelivery = await createDeliveryNote({
+  aluminumIngotPriceX100: 2000000,
   billetWeightKgX100: 0,
   bridgeWeightKgX100: 0,
   electrophoresisWeightKgX100: 0,
@@ -4100,6 +4161,7 @@ window.localStorage.setItem(
   }),
 );
 const deliveryAfterGap = await createDeliveryNote({
+  aluminumIngotPriceX100: 2000000,
   billetWeightKgX100: 0,
   bridgeWeightKgX100: 0,
   electrophoresisWeightKgX100: 0,
@@ -4127,4 +4189,29 @@ assert.deepEqual(
   [deliveryGapExistingId, `${deliveryGapOrderId}-04`],
 );
 
+await assert.rejects(
+  () =>
+    createDeliveryNote({
+      aluminumIngotPriceX100: 0,
+      billetWeightKgX100: 0,
+      bridgeWeightKgX100: 0,
+      electrophoresisWeightKgX100: 0,
+      extraCharges: [],
+      items: [
+        {
+          color: "灰色",
+          lengthMm: 6000,
+          note: "未填周均价",
+          productId: "p1",
+          quantity: 1,
+        },
+      ],
+      note: "未填周均价出库",
+      orderId: deliveryGapOrderId,
+      oxidationWeightKgX100: 0,
+      powderWeightKgX100: 500,
+      pricingTaxIncluded: true,
+    }),
+  /请填写铝锭周均价/,
+);
 console.log("inventory api browser fallback rules ok");

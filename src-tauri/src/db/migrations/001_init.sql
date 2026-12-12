@@ -191,7 +191,7 @@ CREATE TABLE IF NOT EXISTS customer_inventory_batches (
   customer_address TEXT NOT NULL DEFAULT '',
   historical_order_date TEXT,
   historical_order_ref TEXT NOT NULL DEFAULT '',
-  aluminum_ingot_price_x100 INTEGER NOT NULL CHECK (aluminum_ingot_price_x100 > 0),
+  aluminum_ingot_price_x100 INTEGER NOT NULL DEFAULT 0 CHECK (aluminum_ingot_price_x100 >= 0),
   pricing_tax_included INTEGER NOT NULL DEFAULT 1 CHECK (pricing_tax_included IN (0, 1)),
   bridge_processing_fee_x100 INTEGER NOT NULL DEFAULT 0 CHECK (bridge_processing_fee_x100 >= 0),
   powder_processing_fee_x100 INTEGER NOT NULL DEFAULT 0 CHECK (powder_processing_fee_x100 >= 0),

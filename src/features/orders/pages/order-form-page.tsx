@@ -1108,13 +1108,7 @@ export function OrderFormPage() {
               }
             />
           </Field>
-          <Field
-            label={
-              <>
-                铝锭价<span className="text-destructive">*</span>
-              </>
-            }
-          >
+          <Field label="铝锭价">
             <Input
               aria-invalid={
                 aluminumIngotTouched &&
@@ -1124,7 +1118,7 @@ export function OrderFormPage() {
               disabled={isReadOnly}
               inputMode="decimal"
               onBlur={() => setAluminumIngotTouched(true)}
-              placeholder="0.00"
+              placeholder="可空，出库时填写周均价"
               value={values.aluminumIngotPrice}
               onChange={(event) =>
                 updateValue("aluminumIngotPrice", event.target.value)

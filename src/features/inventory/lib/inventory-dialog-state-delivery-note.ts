@@ -7,6 +7,7 @@ import {
   type OrderInventoryGroup,
 } from "@/features/inventory/lib/inventory-utils"
 import type { DeliveryNote } from "@/features/inventory/types"
+import { formatMoneyInput } from "@/lib/money"
 import { parseIntegerInput } from "@/lib/number-input"
 import { defaultDeliveryNoteFormValues } from "./inventory-dialog-state-forms"
 import type {
@@ -34,6 +35,7 @@ export function createDeliveryNoteFormValues(
 ): DeliveryNoteFormValues {
   return {
     ...defaultDeliveryNoteFormValues,
+    aluminumIngotPrice: formatMoneyInput(group.aluminumIngotPriceX100),
     note: deriveDeliveryNoteDefaultNote(group.orderNote),
     pricingTaxIncluded: group.pricingTaxIncluded,
   }

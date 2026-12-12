@@ -231,6 +231,12 @@ assert.equal(
   buildOrderPayload({ ...baseValues, aluminumIngotPrice: "0" }, "saved"),
   "铝锭价必须大于 0",
 );
+const emptyPricePayload = buildOrderPayload(
+  { ...baseValues, aluminumIngotPrice: "" },
+  "saved",
+);
+assert.equal(typeof emptyPricePayload, "object");
+assert.equal(emptyPricePayload.aluminumIngotPriceX100, 0);
 assert.equal(
   buildOrderPayload(
     {

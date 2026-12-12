@@ -306,6 +306,10 @@ pub(crate) fn create_delivery_note_inner(
         return Err("请选择订单".to_string());
     }
 
+    if payload.aluminum_ingot_price_x100 <= 0 {
+        return Err("请填写铝锭周均价".to_string());
+    }
+
     if payload.items.is_empty() {
         return Err("请至少选择一项出库明细".to_string());
     }
@@ -383,7 +387,7 @@ pub(crate) fn create_delivery_note_inner(
             order.customer_address,
             order.handler_name,
             delivery_date,
-            order.aluminum_ingot_price_x100,
+            payload.aluminum_ingot_price_x100,
             pricing.pricing_tax_included,
             pricing.processing_fees.bridge,
             pricing.processing_fees.powder,
@@ -631,6 +635,7 @@ pub(crate) fn map_create_delivery_note_error(message: String) -> CommandError {
     } else {
         match message.as_str() {
             "请选择订单" => "DELIVERY_ORDER_REQUIRED",
+            "请填写铝锭周均价" => "DELIVERY_ALUMINUM_PRICE_REQUIRED",
             "请至少选择一项出库明细" => "DELIVERY_ITEMS_REQUIRED",
             "重量不能小于 0" => "DELIVERY_WEIGHT_INVALID",
             "请填写收费名称" => "DELIVERY_EXTRA_CHARGE_NAME_REQUIRED",

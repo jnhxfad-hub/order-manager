@@ -33,7 +33,7 @@ import {
   type CustomerInventoryDeliveryRow,
 } from "@/features/inventory/lib/inventory-utils"
 import type { CustomerInventoryBatch } from "@/features/inventory/types"
-import { formatCurrencyX100 } from "@/lib/money"
+import { formatOptionalCurrencyX100 } from "@/lib/money"
 import {
   getProcessingCategoryLabel,
   type ProcessingCategory,
@@ -171,8 +171,9 @@ export function CustomerInventoryDeliveryDialog({
                     <div>
                       {hasMultipleCustomerInventoryDeliveryPriceGroups
                         ? "按计价方案"
-                        : formatCurrencyX100(
+                        : formatOptionalCurrencyX100(
                             selectedCustomerInventoryBatch.aluminumIngotPriceX100,
+                            "出库时填写",
                           )}
                     </div>
                   </div>
@@ -200,7 +201,7 @@ export function CustomerInventoryDeliveryDialog({
                   "grid shrink-0 gap-3",
                   hasMultipleCustomerInventoryDeliveryPriceGroups
                     ? "md:grid-cols-[minmax(14rem,1fr)]"
-                    : "md:grid-cols-[minmax(14rem,1fr)_minmax(12rem,1fr)_minmax(12rem,1fr)]",
+                    : "md:grid-cols-[minmax(14rem,1fr)_minmax(12rem,1fr)_minmax(12rem,1fr)_minmax(12rem,1fr)]",
                 )}
               >
                 <div className="grid gap-2">
@@ -234,6 +235,44 @@ export function CustomerInventoryDeliveryDialog({
                 </div>
                 {!hasMultipleCustomerInventoryDeliveryPriceGroups && (
                   <>
+                    <div className="grid gap-2">
+                      <Label htmlFor="customer-inventory-aluminum-ingot-price">
+                        铝锭周均价<span className="text-destructive">*</span>
+                      </Label>
+                      <Input
+                        aria-invalid={Boolean(
+                          customerInventoryDeliveryErrors.aluminumIngotPrice,
+                        )}
+                        className={cn(
+                          customerInventoryDeliveryErrors.aluminumIngotPrice &&
+                            "border-destructive text-destructive placeholder:text-destructive focus-visible:ring-destructive/30",
+                        )}
+                        data-customer-inventory-delivery-field="aluminumIngotPrice"
+                        id="customer-inventory-aluminum-ingot-price"
+                        inputMode="decimal"
+                        min={0}
+                        onChange={(event) => {
+                          onFormValueChange(
+                            "aluminumIngotPrice",
+                            event.target.value,
+                          )
+                        }}
+                        onKeyDown={(event) =>
+                          focusNextCustomerInventoryDeliveryTarget(event, {
+                            kind: "aluminum-price",
+                          })
+                        }
+                        placeholder={
+                          customerInventoryDeliveryErrors.aluminumIngotPrice ??
+                          "请输入本周均价"
+                        }
+                        step="0.01"
+                        type="number"
+                        value={
+                          customerInventoryDeliveryFormValues.aluminumIngotPrice
+                        }
+                      />
+                    </div>
                     <div className="grid gap-2">
                       <Label htmlFor="customer-inventory-extra-charge-name">
                         收费名称
@@ -414,8 +453,9 @@ export function CustomerInventoryDeliveryDialog({
                               </span>
                               <div>
                                 {firstBatch
-                                  ? formatCurrencyX100(
+                                  ? formatOptionalCurrencyX100(
                                       firstBatch.aluminumIngotPriceX100,
+                                      "出库时填写",
                                     )
                                   : "-"}
                               </div>
@@ -532,7 +572,56 @@ export function CustomerInventoryDeliveryDialog({
                             </div>
                           )}
 
-                          <div className="grid gap-3 md:grid-cols-2">
+                          <div className="grid gap-3 md:grid-cols-3">
+                            <div className="grid gap-2">
+                              <Label>
+                                铝锭周均价
+                                <span className="text-destructive">*</span>
+                              </Label>
+                              <Input
+                                aria-invalid={Boolean(
+                                  customerInventoryDeliveryErrors[
+                                    `${priceGroup.key}-aluminumIngotPrice`
+                                  ],
+                                )}
+                                className={cn(
+                                  customerInventoryDeliveryErrors[
+                                    `${priceGroup.key}-aluminumIngotPrice`
+                                  ] &&
+                                    "border-destructive text-destructive placeholder:text-destructive focus-visible:ring-destructive/30",
+                                )}
+                                data-customer-inventory-delivery-field="aluminumIngotPrice"
+                                data-customer-inventory-delivery-price-group={
+                                  priceGroup.key
+                                }
+                                inputMode="decimal"
+                                min={0}
+                                onChange={(event) => {
+                                  onPriceGroupFormValueChange(
+                                    priceGroup.key,
+                                    "aluminumIngotPrice",
+                                    event.target.value,
+                                  )
+                                }}
+                                onKeyDown={(event) =>
+                                  focusNextCustomerInventoryDeliveryTarget(
+                                    event,
+                                    {
+                                      kind: "price-group-aluminum-price",
+                                      priceGroupIndex,
+                                    },
+                                  )
+                                }
+                                placeholder={
+                                  customerInventoryDeliveryErrors[
+                                    `${priceGroup.key}-aluminumIngotPrice`
+                                  ] ?? "请输入本周均价"
+                                }
+                                step="0.01"
+                                type="number"
+                                value={formValues.aluminumIngotPrice}
+                              />
+                            </div>
                             <div className="grid gap-2">
                               <Label>收费名称</Label>
                               <Input

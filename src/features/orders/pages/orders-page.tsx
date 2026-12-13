@@ -46,7 +46,7 @@ import {
 import { getErrorMessage } from "@/lib/errors";
 import { saveCsvFile } from "@/lib/export-file";
 import { formatTheoreticalWeightKg } from "@/lib/measurement";
-import { formatPlainMoneyX100 } from "@/lib/money";
+import { formatCurrencyX100, formatPlainMoneyX100 } from "@/lib/money";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { cn } from "@/lib/utils";
@@ -468,7 +468,9 @@ export function OrdersPage() {
                         {order.handlerName}
                       </TableCell>
                       <TableCell className="py-3 pr-2.5 pl-1.5 text-right text-muted-foreground tabular-nums">
-                        {formatMoneyX100(order.aluminumIngotPriceX100)}
+                        {order.aluminumIngotPriceX100 > 0
+                          ? formatCurrencyX100(order.aluminumIngotPriceX100)
+                          : ""}
                       </TableCell>
                       <TableCell className="py-3 pr-2.5 pl-3.5 text-muted-foreground">
                         {formatPricingTaxIncluded(order.pricingTaxIncluded)}

@@ -571,8 +571,12 @@ export function DeliveryNoteCreateDialog({
 
       <Dialog onOpenChange={setPickerOpen} open={pickerOpen}>
         <DialogContent
-          className="flex max-h-[calc(100svh-2rem)] overflow-hidden sm:max-w-6xl"
-          style={{ background: "oklch(1 0 0 / 96%)" }}
+          className="flex max-h-[calc(100svh-4rem)] overflow-hidden sm:max-w-5xl"
+          style={{
+            background: "oklch(1 0 0 / 88%)",
+            backdropFilter: "blur(40px) saturate(1.5)",
+            WebkitBackdropFilter: "blur(40px) saturate(1.5)",
+          }}
         >
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <DialogHeader>

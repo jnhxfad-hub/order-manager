@@ -1,5 +1,5 @@
 import { formatCurrencyX100, parseMoneyToX100 } from "@/lib/money"
-import type { KeyboardEvent } from "react"
+import { useState, type KeyboardEvent } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -106,6 +106,33 @@ export function DeliveryNoteCreateDialog({
   visibleWeightFields: DeliveryNoteWeightField[]
 }) {
   const canClearQuantities = rows.some((row) => row.quantity.trim())
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickedKeys, setPickedKeys] = useState<Set<string>>(new Set())
+
+  const openPicker = () => {
+    setPickedKeys(
+      new Set(
+        rows
+          .filter((row) => row.quantity.trim())
+          .map((row) => getInventoryDetailKey(row)),
+      ),
+    )
+    setPickerOpen(true)
+  }
+
+  const applyPicker = () => {
+    for (const row of rows) {
+      const detailKey = getInventoryDetailKey(row)
+      if (pickedKeys.has(detailKey)) {
+        if (!row.quantity.trim()) {
+          onRowChange(detailKey, { quantity: String(row.currentQuantity) })
+        }
+      } else if (row.quantity.trim()) {
+        onRowChange(detailKey, { quantity: "" })
+      }
+    }
+    setPickerOpen(false)
+  }
 
   const charges = formValues.extraCharges
   const updateCharges = (next: typeof charges) =>
@@ -376,6 +403,15 @@ export function DeliveryNoteCreateDialog({
                 </Button>
                 <Button
                   disabled={isWriting || rows.length === 0}
+                  onClick={openPicker}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  选择出库
+                </Button>
+                <Button
+                  disabled={isWriting || rows.length === 0}
                   onClick={onFillAllQuantities}
                   size="sm"
                   type="button"
@@ -532,6 +568,105 @@ export function DeliveryNoteCreateDialog({
           </DialogFooter>
         </form>
       </DialogContent>
+
+      <Dialog onOpenChange={setPickerOpen} open={pickerOpen}>
+        <DialogContent className="flex max-h-[calc(100svh-2rem)] overflow-hidden sm:max-w-3xl">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <DialogHeader>
+              <DialogTitle>选择出库</DialogTitle>
+              <DialogDescription>
+                勾选要出库的型号，数量自动带出库存数量，之后可修改。
+              </DialogDescription>
+            </DialogHeader>
+            <div className="min-h-0 flex-1 overflow-auto py-4">
+              <div className="overflow-x-auto rounded-md border">
+                <Table className="min-w-160 table-fixed">
+                  <TableHeader className="bg-muted/40">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="h-10 w-12 px-4">选择</TableHead>
+                      <TableHead className="h-10 w-55 px-4">商品名称</TableHead>
+                      <TableHead className="h-10 w-29 px-4">模具编号</TableHead>
+                      <TableHead className="h-10 w-26 px-5 text-right">
+                        长度(mm)
+                      </TableHead>
+                      <TableHead className="h-10 w-27 px-5">颜色</TableHead>
+                      <TableHead className="h-10 w-28 px-4 text-right">
+                        当前库存（支）
+                      </TableHead>
+                      <TableHead className="h-10 w-28 px-4 text-right">
+                        已填出库（支）
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((row) => {
+                      const detailKey = getInventoryDetailKey(row)
+                      const picked = pickedKeys.has(detailKey)
+
+                      return (
+                        <TableRow
+                          className="cursor-pointer"
+                          key={detailKey}
+                          onClick={() =>
+                            setPickedKeys((prev) => {
+                              const next = new Set(prev)
+                              if (next.has(detailKey)) {
+                                next.delete(detailKey)
+                              } else {
+                                next.add(detailKey)
+                              }
+                              return next
+                            })
+                          }
+                        >
+                          <TableCell className="px-4 py-3">
+                            <input
+                              checked={picked}
+                              className="size-4 accent-primary"
+                              onChange={() => {}}
+                              type="checkbox"
+                            />
+                          </TableCell>
+                          <TableCell className="truncate px-4 py-3 font-medium">
+                            {row.productName}
+                          </TableCell>
+                          <TableCell className="px-4 py-3 font-mono text-sm">
+                            {row.moldCode}
+                          </TableCell>
+                          <TableCell className="px-5 py-3 text-right tabular-nums">
+                            {row.lengthMm}
+                          </TableCell>
+                          <TableCell className="truncate px-5 py-3 text-muted-foreground">
+                            {row.color || "-"}
+                          </TableCell>
+                          <TableCell className="px-4 py-3 text-right font-semibold tabular-nums">
+                            {row.currentQuantity}
+                          </TableCell>
+                          <TableCell className="px-4 py-3 text-right tabular-nums">
+                            {row.quantity.trim() || "-"}
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+            <DialogFooter className="shrink-0">
+              <Button
+                onClick={() => setPickerOpen(false)}
+                type="button"
+                variant="outline"
+              >
+                取消
+              </Button>
+              <Button onClick={applyPicker} type="button">
+                确定（已选 {pickedKeys.size} 行）
+              </Button>
+            </DialogFooter>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   )
 }

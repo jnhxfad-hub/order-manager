@@ -570,7 +570,7 @@ export function DeliveryNoteCreateDialog({
       </DialogContent>
 
       <Dialog onOpenChange={setPickerOpen} open={pickerOpen}>
-        <DialogContent className="flex max-h-[calc(100svh-2rem)] overflow-hidden sm:max-w-3xl">
+        <DialogContent className="flex max-h-[calc(100svh-2rem)] overflow-hidden sm:max-w-6xl">
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <DialogHeader>
               <DialogTitle>选择出库</DialogTitle>
@@ -580,7 +580,7 @@ export function DeliveryNoteCreateDialog({
             </DialogHeader>
             <div className="min-h-0 flex-1 overflow-auto py-4">
               <div className="overflow-x-auto rounded-md border">
-                <Table className="min-w-160 table-fixed">
+                <Table className="min-w-245 table-fixed">
                   <TableHeader className="bg-muted/40">
                     <TableRow className="hover:bg-transparent">
                       <TableHead className="h-10 w-12 px-4">选择</TableHead>
@@ -596,6 +596,7 @@ export function DeliveryNoteCreateDialog({
                       <TableHead className="h-10 w-28 px-4 text-right">
                         已填出库（支）
                       </TableHead>
+                      <TableHead className="h-10 w-42.5 px-4">备注</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -644,6 +645,9 @@ export function DeliveryNoteCreateDialog({
                           </TableCell>
                           <TableCell className="px-4 py-3 text-right tabular-nums">
                             {row.quantity.trim() || "-"}
+                          </TableCell>
+                          <TableCell className="truncate px-4 py-3 text-muted-foreground">
+                            {row.note || "-"}
                           </TableCell>
                         </TableRow>
                       )

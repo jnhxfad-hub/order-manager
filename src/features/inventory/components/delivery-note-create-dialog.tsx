@@ -570,7 +570,10 @@ export function DeliveryNoteCreateDialog({
       </DialogContent>
 
       <Dialog onOpenChange={setPickerOpen} open={pickerOpen}>
-        <DialogContent className="flex max-h-[calc(100svh-2rem)] overflow-hidden sm:max-w-6xl">
+        <DialogContent
+          className="flex max-h-[calc(100svh-2rem)] overflow-hidden sm:max-w-6xl"
+          style={{ background: "oklch(1 0 0 / 96%)" }}
+        >
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <DialogHeader>
               <DialogTitle>选择出库</DialogTitle>
